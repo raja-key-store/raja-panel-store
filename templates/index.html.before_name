@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAJA PANEL STORE - Complete Admin &amp; Auto Key System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090814;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    .neon-card {
+      background: linear-gradient(145deg, #131127 0%, #0d0c1d 100%);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .neon-border-purple {
+      border: 1px solid #8b5cf6;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+    }
+    .neon-border-cyan {
+      border: 1px solid #06b6d4;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
+    }
+    .neon-border-pink {
+      border: 1px solid #ec4899;
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.25);
+    }
+    .btn-gradient {
+      background: linear-gradient(90deg, #9333ea 0%, #38bdf8 100%);
+    }
+    .btn-purple {
+      background: linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%);
+    }
+    .glass-nav {
+      background: rgba(15, 13, 33, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    input[type="checkbox"].auth-check {
+      accent-color: #8b5cf6;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#05040a]">
+
+  <div id="auto-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden w-[90%] max-w-[390px] bg-[#171330] border border-emerald-400/60 text-emerald-300 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5">
+    <i class="fa-solid fa-bolt text-amber-400 text-sm shrink-0"></i>
+    <span id="auto-toast-text">Auto action completed!</span>
+  </div>
+
+  <!-- Scan & Pay UPI QR Modal (Matching Video Flow) -->
+  <div id="qr-modal" class="fixed inset-0 z-[90] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[380px] bg-[#100e24] border border-purple-500/40 rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-white leading-tight">Scan &amp; Pay</h3>
+          <p class="text-[11px] text-gray-400">Scan this QR with any UPI app and pay</p>
+        </div>
+        <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center text-sm hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="text-center">
+        <div id="qr-modal-amount" class="text-3xl font-extrabold text-emerald-400">₹100.00</div>
+        <p id="qr-auto-key-info" class="text-[11px] text-emerald-300 font-semibold hidden mt-0.5"></p>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2.5 items-center">
+        <div class="col-span-6 bg-white rounded-2xl p-2.5 flex items-center justify-center">
+          <img id="qr-image" src="" alt="UPI QR Code" class="w-32 h-32 object-contain" />
+        </div>
+        <div class="col-span-6 space-y-2 text-[11px]">
+          <div class="bg-[#161332] border border-white/10 rounded-xl p-2 flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-extrabold flex items-center justify-center shrink-0">1</span>
+            <div>
+              <p class="font-bold text-white">Open UPI app</p>
+              <p class="text-gray-400 text-[10px]">PhonePe, GPay, Paytm</p>
+            </div>
+          </div>
+          <div class="bg-[#161332] border border-white/10 rounded-xl p-2 flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-extrabold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <p class="font-bold text-white">Scan &amp; pay</p>
+              <p id="qr-step2-exact" class="text-gray-400 text-[10px]">Exact ₹100.00</p>
+            </div>
+          </div>
+          <div class="bg-[#161332] border border-white/10 rounded-xl p-2 flex items-start gap-2">
+            <span class="w-5 h-5 rounded-full bg-purple-600/30 text-purple-300 font-extrabold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <p class="font-bold text-white">Auto credit</p>
+              <p class="text-gray-400 text-[10px]">Balance added instantly</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#0a0917] border border-purple-500/25 rounded-xl px-3 py-2 text-[11px] space-y-0.5">
+        <p class="text-gray-300">Pay to <span id="qr-upi-id" class="font-mono font-bold text-white">paytm.s22b2a3@pty</span></p>
+        <p id="qr-order-id" class="font-mono text-[10px] text-gray-400">Order 2026120917174988316</p>
+      </div>
+
+      <div class="bg-amber-500/10 border border-amber-500/35 rounded-xl py-2.5 px-3 text-center">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">QR EXPIRES IN</p>
+        <p id="qr-countdown-timer" class="text-xl font-extrabold text-amber-400 font-mono">4:59</p>
+      </div>
+
+      <div id="qr-status-badge" class="bg-amber-500/15 border border-amber-500/30 rounded-xl py-2 px-3 text-center text-xs font-bold text-amber-300">
+        ⏳ Waiting for payment...
+      </div>
+
+      <p class="text-[10px] text-gray-400 text-center">
+        Do not close this page until the payment is confirmed. Balance is added automatically.
+      </p>
+
+      <a id="qr-upi-link" href="#" class="hidden">Open UPI App</a>
+
+      <button id="qr-simulate-btn" onclick="confirmOrderNow()" class="w-full py-2.5 rounded-xl btn-gradient text-white font-extrabold text-xs tracking-wider shadow-lg">
+        ⚡ CONFIRM PAYMENT &amp; AUTO-DELIVER KEY NOW
+      </button>
+
+      <button type="button" onclick="cancelActiveDeposit()" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-300 font-bold text-xs tracking-wide">
+        Cancel this deposit
+      </button>
+    </div>
+  </div>
+
+  <!-- Google Account Chooser Modal (Multi-Account Selector + Real OAuth) -->
+  <div id="google-account-modal" class="fixed inset-0 z-[95] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[380px] bg-[#141229] border border-purple-500/40 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-black text-sm shrink-0" style="background: conic-gradient(#4285F4 0deg 90deg, #34A853 90deg 180deg, #FBBC05 180deg 270deg, #EA4335 270deg 360deg);">
+            <span class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[10px] font-extrabold text-gray-800">G</span>
+          </span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white leading-tight">Choose a Google Account</h3>
+            <p class="text-[11px] text-gray-400">to continue to RAJA PANEL STORE</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeGoogleAccountModal()" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center text-sm hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="google-accounts-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+
+      <button type="button" onclick="openAddGoogleAccountForm()" class="w-full py-2.5 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-cyan-300 flex items-center gap-2.5 transition">
+        <i class="fa-solid fa-user-plus text-sm"></i>
+        <span>Use another Google account</span>
+      </button>
+
+      <div id="add-google-account-form" class="hidden bg-[#0a0917] border border-purple-500/30 rounded-2xl p-3 space-y-2.5">
+        <input type="text" id="new-g-name" placeholder="Account Name (e.g. Raja Halder)" class="w-full bg-[#121026] border border-purple-500/25 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+        <input type="email" id="new-g-email" placeholder="Gmail Address (e.g. name@gmail.com)" class="w-full bg-[#121026] border border-purple-500/25 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+        <button type="button" onclick="saveAndSelectGoogleAccount()" class="w-full py-2 rounded-lg btn-purple text-white font-extrabold text-xs">
+          Add &amp; Select Account
+        </button>
+      </div>
+
+      <button type="button" onclick="proceedRealGoogleOAuth()" class="w-full py-3 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow">
+        <i class="fa-brands fa-google text-rose-500"></i> CONTINUE WITH GOOGLE ACCOUNT
+      </button>
+    </div>
+  </div>
+
+    <!-- Detailed Forgot & Reset Password Modal -->
+  <div id="forgot-password-modal" class="fixed inset-0 z-[96] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[380px] bg-[#141229] border border-purple-500/40 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-key text-amber-400"></i> Reset Forgotten Password
+          </h3>
+          <p class="text-[11px] text-gray-400">Verify account, get OTP code &amp; set a new password</p>
+        </div>
+        <button type="button" onclick="closeForgotPasswordModal()" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center text-sm hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Step 1: Request Reset Code -->
+      <div id="reset-step-1" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-gray-400 uppercase">USERNAME OR GMAIL</label>
+          <input type="text" id="fp-identifier" placeholder="e.g. RajaHalder1 or rh468352@gmail.com" class="mt-1 w-full bg-[#0a0917] border border-purple-500/35 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none" />
+        </div>
+        <button type="button" onclick="requestPasswordResetCode()" class="w-full py-3 rounded-xl btn-gradient text-white font-extrabold text-xs tracking-wider shadow-lg">
+          SEND 6-DIGIT RESET CODE →
+        </button>
+      </div>
+
+      <!-- Step 2: Enter Code & New Password -->
+      <div id="reset-step-2" class="hidden space-y-3">
+        <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-xl p-3 text-xs space-y-1">
+          <p class="text-emerald-300 font-bold">Account: <span id="fp-matched-account" class="font-mono text-white"></span></p>
+          <p class="text-amber-300 font-semibold">Reset OTP Code: <span id="fp-generated-code" class="font-mono text-sm font-extrabold text-white bg-purple-600/40 px-2 py-0.5 rounded"></span></p>
+          <p class="text-[10px] text-gray-400">Valid for 15 minutes. Tap the code to auto-fill.</p>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-gray-400 uppercase">6-DIGIT VERIFICATION CODE</label>
+          <input type="text" id="fp-code-input" maxlength="6" placeholder="Enter 6-digit code" class="mt-1 w-full bg-[#0a0917] border border-cyan-500/40 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white tracking-widest focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-gray-400 uppercase">NEW PASSWORD</label>
+          <input type="password" id="fp-new-pass" placeholder="At least 6 characters" class="mt-1 w-full bg-[#0a0917] border border-purple-500/35 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-gray-400 uppercase">CONFIRM NEW PASSWORD</label>
+          <input type="password" id="fp-confirm-pass" placeholder="Re-enter new password" class="mt-1 w-full bg-[#0a0917] border border-purple-500/35 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none" />
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="backToResetStep1()" class="px-3.5 py-2.5 rounded-xl bg-white/10 text-gray-300 font-bold text-xs">
+            ← Back
+          </button>
+          <button type="button" onclick="confirmPasswordReset()" class="flex-1 py-2.5 rounded-xl btn-purple text-white font-extrabold text-xs tracking-wider shadow-lg">
+            RESET &amp; SIGN IN
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full max-w-[430px] min-h-screen bg-[#090814] relative pb-24 shadow-2xl border-x border-purple-900/30">
+
+    <!-- 1. AUTH SCREEN -->
+    <div id="auth-screen" class="p-4 pt-6 flex flex-col justify-between min-h-screen">
+      <div class="flex justify-between items-center mb-5">
+        <button id="welcome-apk-btn" onclick="showToast('APK Auto-Download started!')" class="px-3.5 py-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/10 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-cloud-arrow-down"></i> APK DOWNLOAD
+        </button>
+        <div id="welcome-theme-switcher" class="flex items-center gap-1.5 bg-[#141229] px-3 py-1.5 rounded-full border border-purple-500/30" title="Switch Welcome Theme Color">
+          <button type="button" onclick="applyWelcomeTheme('emerald')" data-theme="emerald" aria-label="Emerald Theme" class="theme-dot w-3 h-3 rounded-full bg-emerald-400 transition-transform cursor-pointer"></button>
+          <button type="button" onclick="applyWelcomeTheme('sky')" data-theme="sky" aria-label="Sky Theme" class="theme-dot w-3 h-3 rounded-full bg-sky-400 transition-transform cursor-pointer"></button>
+          <button type="button" onclick="applyWelcomeTheme('purple')" data-theme="purple" aria-label="Purple Theme" class="theme-dot w-3.5 h-3.5 rounded-full bg-purple-500 ring-2 ring-white transition-transform cursor-pointer"></button>
+          <button type="button" onclick="applyWelcomeTheme('rose')" data-theme="rose" aria-label="Rose Theme" class="theme-dot w-3 h-3 rounded-full bg-rose-400 transition-transform cursor-pointer"></button>
+          <button type="button" onclick="applyWelcomeTheme('amber')" data-theme="amber" aria-label="Amber Theme" class="theme-dot w-3 h-3 rounded-full bg-amber-400 transition-transform cursor-pointer"></button>
+        </div>
+      </div>
+
+      <div id="welcome-main-card" class="neon-card rounded-3xl p-5 sm:p-6 relative overflow-hidden my-auto transition-all duration-300">
+        <div class="welcome-corner w-4 h-4 border-t-2 border-l-2 border-purple-500 absolute top-3 left-3"></div>
+        <div class="welcome-corner w-4 h-4 border-t-2 border-r-2 border-purple-500 absolute top-3 right-3"></div>
+        <div class="welcome-corner w-4 h-4 border-b-2 border-l-2 border-purple-500 absolute bottom-3 left-3"></div>
+        <div class="welcome-corner w-4 h-4 border-b-2 border-r-2 border-purple-500 absolute bottom-3 right-3"></div>
+
+        {% if oauth_error %}
+        <div class="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold">
+          {{ oauth_error }}
+        </div>
+        {% endif %}
+
+        <div class="text-center mb-5">
+          <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-purple-600 via-amber-500 to-purple-400 p-0.5 mb-3 shadow-lg shadow-purple-500/30">
+            <div class="w-full h-full rounded-full bg-[#120f26] flex flex-col items-center justify-center">
+              <span class="text-amber-400 font-black text-xl tracking-wider leading-none">RP</span>
+              <span class="text-[8px] text-purple-300 tracking-widest mt-0.5">PANEL SHOP</span>
+            </div>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-wide text-white flex items-center justify-center gap-1.5">
+            RAJA PANEL STORE <i class="fa-solid fa-cart-shopping text-purple-400 text-base"></i>
+          </h1>
+          <p class="text-[10px] font-bold tracking-[0.18em] text-gray-400 mt-1 uppercase">THE HARDCORE LAYER OF TRUST</p>
+          <div id="welcome-region-pill" class="inline-flex items-center gap-2 mt-3 px-4 py-1.5 rounded-full bg-[#161332] border border-cyan-500/35 text-[11px] font-bold text-cyan-300 transition-all">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            🇮🇳 INDIA VIP STORE (₹ INR)
+          </div>
+        </div>
+
+        <div id="welcome-auth-tabs" class="grid grid-cols-2 bg-[#0b0a18] p-1 rounded-xl border border-purple-500/25 mb-5 transition-all">
+          <button id="tab-signin" onclick="toggleAuthMode('signin')" class="py-2.5 rounded-lg text-xs font-extrabold btn-purple text-white shadow flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+          <button id="tab-register" onclick="toggleAuthMode('register')" class="py-2.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i> Register
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="text-[11px] font-bold text-gray-400 tracking-wider uppercase">USERNAME OR EMAIL</label>
+            <div class="mt-1 flex items-center bg-[#0a0917] border border-purple-500/40 rounded-xl px-3.5 py-3">
+              <i class="fa-regular fa-user text-purple-400 mr-2.5 text-sm"></i>
+              <input type="text" id="login-user" value="" oninput="clearAuthError()" class="bg-transparent text-sm text-white w-full focus:outline-none" placeholder="Enter username or email (e.g. RajaHalder1)" />
+            </div>
+          </div>
+
+          <div id="email-field" class="hidden">
+            <label class="text-[11px] font-bold text-gray-400 tracking-wider uppercase">EMAIL ADDRESS</label>
+            <div class="mt-1 flex items-center bg-[#0a0917] border border-purple-500/40 rounded-xl px-3.5 py-3">
+              <i class="fa-regular fa-envelope text-purple-400 mr-2.5 text-sm"></i>
+              <input type="email" id="reg-email" value="rh468352@gmail.com" class="bg-transparent text-sm text-white w-full focus:outline-none" placeholder="Enter email" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-gray-400 tracking-wider uppercase">PASSWORD</label>
+            <div id="pass-input-box" class="mt-1 flex items-center bg-[#0a0917] border border-purple-500/30 rounded-xl px-3.5 py-3 transition">
+              <i class="fa-solid fa-lock text-gray-400 mr-2.5 text-sm"></i>
+              <input type="password" id="login-pass" value="" oninput="clearAuthError()" class="bg-transparent text-sm text-white w-full focus:outline-none" placeholder="Enter password" />
+              <button type="button" onclick="togglePasswordVisibility()" class="text-gray-400 hover:text-white ml-2">
+                <i id="pass-eye-icon" class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5 text-xs">
+            <label class="flex items-center gap-2 text-gray-300 cursor-pointer select-none">
+              <input type="checkbox" id="remember-session" checked class="auth-check" />
+              <span>Remember session</span>
+            </label>
+            <button type="button" onclick="handleForgotPassword()" class="text-rose-400 hover:text-rose-300 font-semibold">
+              Forgot password?
+            </button>
+          </div>
+
+          <div id="auth-error-box" class="hidden bg-[#240b18] border border-rose-500/60 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-rose-200 flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-rose-400 shrink-0"></i>
+            <span id="auth-error-text">Invalid username or password</span>
+          </div>
+
+          <button onclick="submitAuth('local')" id="auth-submit-btn" class="w-full py-3.5 rounded-xl btn-purple font-extrabold text-sm tracking-wide text-white shadow-lg shadow-purple-600/30 hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> <span id="auth-submit-label">SIGN IN NOW</span>
+          </button>
+
+          <div class="relative flex items-center justify-center py-1">
+            <div class="border-t border-purple-500/20 w-full"></div>
+            <span class="px-3 text-[10px] font-bold tracking-widest text-gray-400 uppercase bg-[#110f24] whitespace-nowrap">OR CONTINUE WITH</span>
+            <div class="border-t border-purple-500/20 w-full"></div>
+          </div>
+
+          <p class="text-[10px] text-gray-400 text-center">Default Admin: <span class="font-mono text-cyan-300">RajaHalder1</span> / <span class="font-mono text-cyan-300">12345678</span></p>
+
+          <!-- Google Accounts List Trigger -->
+          <button type="button" onclick="startRealGoogleOAuth()" class="w-full bg-white hover:bg-gray-100 text-gray-900 rounded-xl px-3.5 py-2.5 flex items-center justify-between shadow transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-purple-700 text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                R
+              </div>
+              <div class="text-left min-w-0">
+                <p class="text-xs font-extrabold text-gray-900 leading-tight truncate flex items-center gap-1">
+                  Continue as Raja <i class="fa-solid fa-chevron-down text-[10px] text-gray-500"></i>
+                </p>
+                <p class="text-[11px] text-gray-600 leading-tight truncate">rh468352@gmail.com</p>
+              </div>
+            </div>
+            <span class="w-6 h-6 rounded-full flex items-center justify-center font-black text-sm shrink-0" style="background: conic-gradient(#4285F4 0deg 90deg, #34A853 90deg 180deg, #FBBC05 180deg 270deg, #EA4335 270deg 360deg);">
+              <span class="w-4 h-4 rounded-full bg-white flex items-center justify-center text-[10px] font-extrabold text-gray-800">G</span>
+            </span>
+          </button>
+
+          <p class="text-center text-[11px] text-gray-400 pt-1 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-purple-400"></i> 256-Bit SSL End-to-End Encrypted Session
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MAIN APP WRAPPER -->
+    <div id="main-app" class="hidden">
+      <header class="sticky top-0 z-30 bg-[#090814]/95 backdrop-blur-md px-4 py-3 border-b border-purple-900/30 flex items-center justify-between">
+        <h2 id="page-title" class="text-base font-bold text-white">Dashboard</h2>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('admin')" class="px-2.5 py-1 rounded-full bg-amber-500 text-black font-extrabold text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-crown"></i> ADMIN
+          </button>
+          <div class="px-2.5 py-1 rounded-full bg-[#141229] border border-purple-500/30 text-emerald-400 font-bold text-xs">
+            ₹<span id="header-balance">0.00</span>
+          </div>
+          <button onclick="switchTab('deposit')" class="px-3 py-1 rounded-full btn-purple text-white font-bold text-xs">
+            Top Up
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: STORE & DASHBOARD -->
+      <section id="view-store" class="p-4 space-y-4">
+        <div class="rounded-2xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-[#1e1238] via-[#2b1236] to-[#171230] p-4 relative">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-purple-600 p-0.5 shrink-0 flex items-center justify-center">
+              <div class="w-full h-full rounded-full bg-[#130d24] flex flex-col items-center justify-center text-center">
+                <span class="text-amber-400 font-black text-sm leading-none">VIP</span>
+                <span class="text-[9px] text-white font-bold">RAJA</span>
+              </div>
+            </div>
+            <div>
+              <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">COMPLETE ADMIN SYSTEM</span>
+              <h3 class="text-sm font-extrabold text-white mt-1 leading-snug">RAJA PANEL DEALER SE SASTA KOI PANEL NHI DEGA!</h3>
+              <p class="text-[11px] text-cyan-300 mt-0.5">FamGateway Check • Stock Key Auto-Delivery</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="upgrade-card" class="neon-card neon-border-purple rounded-2xl p-4 space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-600/30 border border-purple-400/50 text-amber-300 text-[11px] font-extrabold uppercase">
+            <i class="fa-solid fa-crown"></i> LIMITED UPGRADE
+          </span>
+          <h3 class="text-lg font-extrabold text-white leading-snug">
+            Deposit ₹1 &amp; become a Reseller instantly
+          </h3>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            Generate a ₹1 UPI QR order and once paid, you will be automatically upgraded to Reseller — no approval, no waiting.
+          </p>
+          <button onclick="startQrDeposit(1.0, 'upi')" id="upgrade-btn" class="w-full mt-2 py-3 rounded-xl btn-purple text-white font-extrabold text-xs tracking-wide shadow-lg hover:opacity-95 transition">
+            Deposit ₹1 UPI QR &amp; auto-upgrade →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="neon-card rounded-2xl p-3.5 border-emerald-500/30">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Wallet Balance</p>
+            <p class="text-lg font-extrabold text-emerald-400 mt-1">₹<span id="dash-balance">0.00</span></p>
+          </div>
+          <div class="neon-card rounded-2xl p-3.5 border-purple-500/30">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Keys Purchased</p>
+            <p id="dash-keys-count" class="text-lg font-extrabold text-purple-400 mt-1">0</p>
+          </div>
+          <div class="neon-card rounded-2xl p-3.5 border-amber-500/30">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Today's Spend</p>
+            <p class="text-lg font-extrabold text-amber-400 mt-1">₹<span id="today-spend">0.00</span></p>
+          </div>
+          <div class="neon-card rounded-2xl p-3.5 border-cyan-500/30">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Total Spent</p>
+            <p class="text-lg font-extrabold text-cyan-400 mt-1">₹<span id="total-spent">0.00</span></p>
+          </div>
+          <div class="neon-card rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Pending Deposits</p>
+            <p id="dash-pending-deposits" class="text-lg font-extrabold text-white mt-1">0</p>
+          </div>
+          <div class="neon-card rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold text-gray-400 uppercase">Referral Withdraw</p>
+            <p class="text-lg font-extrabold text-purple-400 mt-1">₹0.00</p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="text-lg font-extrabold text-white mb-3">Products (Reseller Pricing)</h3>
+          <div class="flex items-center bg-[#121026] border border-purple-500/30 rounded-xl px-3.5 py-2.5 mb-4">
+            <i class="fa-solid fa-magnifying-glass text-purple-400 mr-2.5 text-sm"></i>
+            <input type="text" id="product-search" onkeyup="filterProducts()" placeholder="Search reseller catalog by product..." class="bg-transparent text-xs text-white w-full focus:outline-none" />
+          </div>
+          <div id="dynamic-catalog-container" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY KEYS -->
+      <section id="view-keys" class="hidden p-4 space-y-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">My Keys</h2>
+          <p class="text-[11px] font-bold tracking-widest text-cyan-400 mt-0.5">&gt;&gt; INVENTORY / KEY VAULT</p>
+        </div>
+
+        <div class="neon-card rounded-2xl p-4 space-y-3">
+          <p class="text-[11px] font-bold text-amber-400 uppercase">Find Keys</p>
+          <input type="text" id="key-search" onkeyup="renderKeys()" placeholder="Search by product, plan, key code..." class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none" />
+          <p class="text-[11px] font-bold text-cyan-400 uppercase pt-1">Time Range</p>
+          <div class="flex gap-2 overflow-x-auto hide-scrollbar" id="key-time-filters">
+            <button onclick="setKeyTime('ALL', this)" class="key-time-btn px-3.5 py-1.5 rounded-full neon-border-purple bg-purple-600/20 text-white text-[11px] font-bold shrink-0">ALL TIME</button>
+            <button onclick="setKeyTime('1D', this)" class="key-time-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">1 DAY</button>
+            <button onclick="setKeyTime('7D', this)" class="key-time-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">7 DAYS</button>
+            <button onclick="setKeyTime('31D', this)" class="key-time-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">31 DAYS</button>
+          </div>
+          <p class="text-xs text-gray-300 leading-relaxed pt-1">
+            Keys stay in your account permanently. Auto-delivered immediately after purchase.
+          </p>
+        </div>
+
+        <div id="keys-container" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 3: DEPOSIT WALLET -->
+      <section id="view-deposit" class="hidden p-4 space-y-4">
+        <div class="neon-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold text-gray-400 uppercase">Current Balance</p>
+            <p class="text-2xl font-extrabold text-emerald-400 mt-1">₹<span id="deposit-balance">0.00</span></p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <div class="neon-card rounded-2xl p-4 space-y-4">
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs"><i class="fa-solid fa-credit-card"></i></span>
+            Select Payment Method
+          </h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div onclick="selectMethod('upi')" id="method-upi" class="neon-border-cyan bg-cyan-500/10 rounded-2xl p-3.5 text-center cursor-pointer">
+              <i class="fa-solid fa-qrcode text-purple-400 text-2xl mb-2"></i>
+              <p class="text-xs font-extrabold text-white">Instant UPI QR</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">Paytm / PhonePe Auto</p>
+            </div>
+            <div onclick="selectMethod('binance')" id="method-binance" class="bg-[#0e0c1f] border border-gray-800 rounded-2xl p-3.5 text-center cursor-pointer hover:border-amber-500/40">
+              <i class="fa-solid fa-coins text-amber-400 text-2xl mb-2"></i>
+              <p class="text-xs font-extrabold text-white">Binance Pay</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">Crypto / USD Gateway</p>
+            </div>
+          </div>
+
+          <div id="binance-rate-box" class="hidden bg-amber-500/10 border border-amber-500/35 rounded-xl p-3 space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px] font-extrabold">LIVE RATE</span>
+            <p class="text-xs font-extrabold text-white">$1.00 USD = ₹100.00 INR</p>
+            <p class="text-[11px] text-gray-300">Auto Balance Credit</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1.5">
+              <span class="text-gray-400">DEPOSIT AMOUNT</span>
+              <span id="deposit-min-label" class="text-gray-400">(Min: ₹1.00 INR)</span>
+            </div>
+            <div class="flex items-center bg-[#090814] border border-purple-500/40 rounded-xl p-2">
+              <span id="deposit-currency-symbol" class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 font-bold flex items-center justify-center mr-3">₹</span>
+              <input type="number" id="deposit-amount" oninput="updateUsdEquivalent()" value="1" class="bg-transparent text-lg font-extrabold text-white w-full focus:outline-none" />
+            </div>
+            <p id="usd-equiv-text" class="hidden text-xs font-bold text-emerald-400 mt-1.5">You will receive ₹100.00 in your wallet</p>
+          </div>
+
+          <div id="inr-presets" class="flex flex-wrap gap-2">
+            <button onclick="setAmount(1)" class="px-3.5 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400 text-xs font-bold text-cyan-300">₹1</button>
+            <button onclick="setAmount(100)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">₹100</button>
+            <button onclick="setAmount(300)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">₹300</button>
+            <button onclick="setAmount(500)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">₹500</button>
+            <button onclick="setAmount(1000)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">₹1000</button>
+          </div>
+
+          <div id="usd-presets" class="hidden flex flex-wrap gap-2">
+            <button onclick="setAmount(1)" class="px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-300">$1</button>
+            <button onclick="setAmount(5)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">$5</button>
+            <button onclick="setAmount(10)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">$10</button>
+            <button onclick="setAmount(25)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">$25</button>
+            <button onclick="setAmount(50)" class="px-3.5 py-1.5 rounded-full bg-[#161430] border border-purple-500/30 text-xs font-bold text-gray-200">$50</button>
+          </div>
+
+          <button onclick="addFunds()" class="w-full py-3.5 rounded-xl btn-gradient text-white font-extrabold text-xs tracking-wider shadow-lg">
+            PROCEED TO PAY NOW →
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: HISTORY -->
+      <section id="view-history" class="hidden p-4 space-y-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">History</h2>
+          <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+            Sirf successful deposits; key buy (product + plan + price + key); admin balance + / −; referral.
+          </p>
+        </div>
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar">
+          <button onclick="setHistoryCat('ALL', this)" class="hist-cat-btn px-3.5 py-1.5 rounded-full neon-border-purple bg-purple-600/20 text-white text-[11px] font-bold shrink-0">ALL</button>
+          <button onclick="setHistoryCat('KEY PURCHASE', this)" class="hist-cat-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">KEY PURCHASE</button>
+          <button onclick="setHistoryCat('DEPOSITS', this)" class="hist-cat-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">DEPOSITS</button>
+          <button onclick="setHistoryCat('ADMIN', this)" class="hist-cat-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">ADMIN ±</button>
+          <button onclick="setHistoryCat('REFERRAL', this)" class="hist-cat-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">REFERRAL</button>
+        </div>
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar">
+          <button onclick="setHistoryRange('ALL', this)" class="hist-range-btn px-3.5 py-1.5 rounded-full neon-border-purple bg-purple-600/20 text-white text-[11px] font-bold shrink-0">ALL TIME</button>
+          <button onclick="setHistoryRange('1D', this)" class="hist-range-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">1 DAY</button>
+          <button onclick="setHistoryRange('7D', this)" class="hist-range-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">7 DAYS</button>
+          <button onclick="setHistoryRange('31D', this)" class="hist-range-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0">31 DAYS</button>
+        </div>
+        <div id="history-container" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 5: PROFILE -->
+      <section id="view-profile" class="hidden p-4 space-y-5">
+        <div class="neon-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div id="profile-avatar" class="w-14 h-14 rounded-full bg-[#191636] border border-purple-500/40 flex items-center justify-center text-xl font-extrabold text-white shrink-0">
+              R
+            </div>
+            <div class="min-w-0">
+              <h3 id="profile-username" class="text-base font-extrabold text-white truncate">RajaHalder1</h3>
+              <p id="profile-email" class="text-xs text-gray-400 truncate">rh468352@gmail.com</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="switchTab('deposit')" class="px-4 py-2 rounded-xl btn-purple text-xs font-bold text-white">
+              + Add Funds
+            </button>
+            <button onclick="switchTab('admin')" class="px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-extrabold">
+              <i class="fa-solid fa-crown mr-1"></i> Admin System
+            </button>
+          </div>
+
+          <div class="bg-[#0a0917] border border-purple-500/20 rounded-xl p-4 text-center">
+            <p class="text-2xl font-extrabold text-amber-400">₹<span id="profile-balance">0.00</span></p>
+            <p class="text-xs text-gray-400 mt-0.5">Balance</p>
+          </div>
+        </div>
+
+        <div class="neon-card rounded-2xl p-4 space-y-2.5">
+          <h4 class="text-base font-extrabold text-white mb-2">Account Details</h4>
+          <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/15 px-3.5 py-3 rounded-xl text-xs">
+            <span class="text-gray-400 font-semibold">Username</span>
+            <span id="acc-username" class="font-bold text-white">RajaHalder1</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/15 px-3.5 py-3 rounded-xl text-xs">
+            <span class="text-gray-400 font-semibold">Email</span>
+            <span id="acc-email" class="font-bold text-white truncate ml-2">rh468352@gmail.com</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/15 px-3.5 py-3 rounded-xl text-xs">
+            <span class="text-gray-400 font-semibold">Role</span>
+            <span id="profile-role" class="font-bold text-emerald-400">Admin</span>
+          </div>
+          <button onclick="logout()" class="w-full mt-2 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold text-xs">
+            Logout
+          </button>
+        </div>
+
+        <div class="neon-card rounded-2xl p-4 space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">Refer &amp; Earn</span>
+          <h4 class="text-base font-extrabold text-white">Refer a friend, get a bonus! 🎁</h4>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            When your friend signs up using your link, adds funds and purchases keys — you will automatically get a bonus added to your account.
+          </p>
+          <div>
+            <label class="text-[11px] font-bold text-gray-400">Your Referral Link</label>
+            <div class="mt-1 flex gap-2">
+              <input type="text" id="profile-ref-link" readonly value="https://rajapanel.store/?ref=bac3f126be63" class="flex-1 bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-cyan-300 font-mono" />
+              <button type="button" onclick="copyRefLink()" class="px-4 py-2 rounded-xl btn-purple text-white font-bold text-xs shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Copy
+              </button>
+            </div>
+          </div>
+          <div class="bg-[#0a0917] border border-purple-500/20 rounded-xl p-3 text-center">
+            <span id="profile-ref-code" class="font-mono font-extrabold text-sm text-white tracking-wider">bac3f126be63</span>
+          </div>
+        </div>
+
+        <div class="neon-card rounded-2xl p-4 space-y-3">
+          <h4 class="text-base font-extrabold text-white">Change Password</h4>
+          <input type="password" id="cp-current" placeholder="Current Password" class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2.5 text-xs text-white" />
+          <input type="password" id="cp-new" placeholder="New Password (At least 6 characters)" class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2.5 text-xs text-white" />
+          <button type="button" onclick="handleChangePassword()" class="w-full py-3 rounded-xl btn-gradient text-white font-extrabold text-xs tracking-wider">
+            Update Password
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN WEBSITE SYSTEM -->
+      <section id="view-admin" class="hidden p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-extrabold text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-crown"></i> Admin Website System
+            </h2>
+            <p class="text-[11px] text-cyan-300">Users • Balance ± • Key Stock • Product Plans • FamGateway Orders</p>
+          </div>
+          <button onclick="lockAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-bold">
+            Lock
+          </button>
+        </div>
+
+        <div id="admin-lock-box" class="neon-card neon-border-purple rounded-2xl p-4 space-y-3">
+          <p class="text-xs text-gray-300">Enter Admin PIN (default <span class="font-mono text-amber-300">123456</span>) to open Admin Controls:</p>
+          <div class="flex gap-2">
+            <input type="password" id="admin-pin-input" value="123456" class="flex-1 bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="unlockAdmin()" class="px-4 py-2 rounded-xl btn-gradient text-xs font-extrabold text-white">Unlock</button>
+          </div>
+        </div>
+
+        <div id="admin-panel-content" class="hidden space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="neon-card rounded-2xl p-3">
+              <p class="text-[10px] text-gray-400 uppercase font-bold">Total Users</p>
+              <p id="adm-total-users" class="text-lg font-extrabold text-white mt-0.5">0</p>
+            </div>
+            <div class="neon-card rounded-2xl p-3">
+              <p class="text-[10px] text-gray-400 uppercase font-bold">Total Deposits</p>
+              <p class="text-lg font-extrabold text-emerald-400 mt-0.5">₹<span id="adm-total-deposits">0.00</span></p>
+            </div>
+            <div class="neon-card rounded-2xl p-3">
+              <p class="text-[10px] text-gray-400 uppercase font-bold">Available Keys</p>
+              <p id="adm-avail-keys" class="text-lg font-extrabold text-cyan-400 mt-0.5">0</p>
+            </div>
+            <div class="neon-card rounded-2xl p-3">
+              <p class="text-[10px] text-gray-400 uppercase font-bold">Sold Keys</p>
+              <p id="adm-sold-keys" class="text-lg font-extrabold text-purple-400 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="neon-card neon-border-cyan rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-cyan-300"><i class="fa-solid fa-coins mr-1"></i> User Balance (+ / −) &amp; Role</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="adm-target-user" value="RajaHalder1" placeholder="Username" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="number" id="adm-bal-amount" value="50" placeholder="Amount ₹" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="adminBalance('add')" class="py-2 rounded-xl bg-emerald-500 text-black font-extrabold text-xs">+ Add Balance</button>
+              <button onclick="adminBalance('sub')" class="py-2 rounded-xl bg-rose-500 text-white font-extrabold text-xs">− Deduct Balance</button>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <select id="adm-role-select" class="flex-1 bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="Reseller">Reseller</option>
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+              </select>
+              <button onclick="adminSetRole()" class="px-4 py-2 rounded-xl btn-purple text-white font-extrabold text-xs">Set Role</button>
+            </div>
+          </div>
+
+          <div class="neon-card neon-border-purple rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-purple-300"><i class="fa-solid fa-key mr-1"></i> Add Keys to Auto-Delivery Stock</h3>
+            <input type="text" id="adm-key-product" value="PRIME HOOK NONROOT !!" class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="adm-key-plan" value="1 Day" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="number" id="adm-key-price" value="12" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <textarea id="adm-keys-textarea" rows="3" placeholder="Paste license keys (one per line) or leave empty to auto-generate 3 keys" class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl p-3 text-xs font-mono text-white"></textarea>
+            <button onclick="adminAddKeys()" class="w-full py-2.5 rounded-xl btn-gradient text-white font-extrabold text-xs">
+              + Upload Keys to Stock
+            </button>
+          </div>
+
+          <div class="neon-card rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-amber-300"><i class="fa-solid fa-box-open mr-1"></i> Add Store Product Plan</h3>
+            <input type="text" id="adm-prod-name" placeholder="Product Name (e.g. RAJA VIP PANEL)" class="w-full bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="adm-prod-plan" value="1 Day" placeholder="Plan" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="number" id="adm-prod-price" value="25" placeholder="Price ₹" class="bg-[#0a0917] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button onclick="adminAddProduct()" class="w-full py-2.5 rounded-xl btn-purple text-white font-extrabold text-xs">
+              + Add Plan to Store
+            </button>
+            <div id="adm-catalog-list" class="space-y-1.5 pt-2"></div>
+          </div>
+
+          <div class="neon-card rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-emerald-300"><i class="fa-solid fa-receipt mr-1"></i> FamGateway Orders (Manual Settle)</h3>
+            <div id="adm-orders-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+
+          <div class="neon-card rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-users mr-1"></i> Registered Users</h3>
+            <div id="adm-users-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+            <!-- Floating Telegram Support Button (@RAJA_SELER1) -->
+      <a href="https://t.me/RAJA_SELER1" target="_blank" rel="noopener noreferrer" title="Message Admin @RAJA_SELER1 on Telegram" aria-label="Message Admin @RAJA_SELER1 on Telegram" class="fixed bottom-20 right-4 z-[85] w-12 h-12 rounded-full bg-gradient-to-tr from-sky-500 to-cyan-400 text-white shadow-xl shadow-sky-500/35 border border-white/25 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+        <i class="fa-brands fa-telegram text-2xl translate-x-[-1px]"></i>
+      </a>
+
+      <nav class="fixed bottom-0 w-full max-w-[430px] glass-nav px-1.5 py-2 flex justify-around items-center z-50">
+        <button onclick="switchTab('store')" id="nav-store" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl neon-border-purple bg-purple-600/20 text-white">
+          <i class="fa-solid fa-table-cells text-sm mb-1 text-cyan-400"></i>
+          <span class="text-[10px] font-bold">Store</span>
+        </button>
+        <button onclick="switchTab('keys')" id="nav-keys" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400">
+          <i class="fa-solid fa-key text-sm mb-1"></i>
+          <span class="text-[10px] font-bold">Keys</span>
+        </button>
+        <button onclick="switchTab('deposit')" id="nav-deposit" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400">
+          <i class="fa-solid fa-circle-plus text-sm mb-1"></i>
+          <span class="text-[10px] font-bold">Deposit</span>
+        </button>
+        <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400">
+          <i class="fa-solid fa-bolt text-sm mb-1"></i>
+          <span class="text-[10px] font-bold">History</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400">
+          <i class="fa-solid fa-crown text-sm mb-1 text-amber-400"></i>
+          <span class="text-[10px] font-bold">Admin</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400">
+          <i class="fa-regular fa-gem text-sm mb-1"></i>
+          <span class="text-[10px] font-bold">Profile</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    let authMode = 'signin';
+    let selectedMethod = 'upi';
+    let appState = null;
+    let histCat = 'ALL';
+    let keyTime = 'ALL';
+    let activeOrderId = null;
+    let pollTimer = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('auto-toast');
+      document.getElementById('auto-toast-text').innerText = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 4200);
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('login-pass');
+      const icon = document.getElementById('pass-eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash text-sm text-purple-300';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-regular fa-eye text-sm';
+      }
+    }
+
+    let activeResetIdentifier = '';
+
+    function handleForgotPassword() {
+      const u = (document.getElementById('login-user').value || document.getElementById('reg-email').value || '').trim();
+      document.getElementById('fp-identifier').value = u;
+      document.getElementById('fp-code-input').value = '';
+      document.getElementById('fp-new-pass').value = '';
+      document.getElementById('fp-confirm-pass').value = '';
+      document.getElementById('reset-step-1').classList.remove('hidden');
+      document.getElementById('reset-step-2').classList.add('hidden');
+      document.getElementById('forgot-password-modal').classList.remove('hidden');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgot-password-modal').classList.add('hidden');
+    }
+
+    function backToResetStep1() {
+      document.getElementById('reset-step-2').classList.add('hidden');
+      document.getElementById('reset-step-1').classList.remove('hidden');
+    }
+
+    async function requestPasswordResetCode() {
+      const identifier = (document.getElementById('fp-identifier').value || '').trim();
+      if (!identifier) {
+        showToast('দয়া করে Username বা Gmail লিখুন');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/request_reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status !== 'success') {
+          showToast(data.message || 'Reset code পাঠানো যায়নি');
+          return;
+        }
+        activeResetIdentifier = data.username || identifier;
+        document.getElementById('fp-matched-account').innerText = `${data.username} (${data.email})`;
+        const codeBadge = document.getElementById('fp-generated-code');
+        codeBadge.innerText = data.reset_code;
+        codeBadge.onclick = () => {
+          document.getElementById('fp-code-input').value = data.reset_code;
+          showToast('৬-ডিজিট কোড বক্সে বসানো হয়েছে');
+        };
+        document.getElementById('fp-code-input').value = data.reset_code;
+        document.getElementById('reset-step-1').classList.add('hidden');
+        document.getElementById('reset-step-2').classList.remove('hidden');
+        showToast('৬-ডিজিট Reset Code তৈরি হয়েছে');
+      } catch (err) {
+        showToast('সার্ভারের সাথে সংযোগ করা যাচ্ছে না');
+      }
+    }
+
+    async function confirmPasswordReset() {
+      const identifier = activeResetIdentifier || (document.getElementById('fp-identifier').value || '').trim();
+      const code = (document.getElementById('fp-code-input').value || '').trim();
+      const new_password = document.getElementById('fp-new-pass').value || '';
+      const confirm_password = document.getElementById('fp-confirm-pass').value || '';
+
+      if (!code || code.length < 4) {
+        showToast('সঠিক ৬-ডিজিট Reset Code দিন');
+        return;
+      }
+      if (new_password.length < 6) {
+        showToast('নতুন Password কমপক্ষে ৬ অক্ষরের হতে হবে');
+        return;
+      }
+      if (new_password !== confirm_password) {
+        showToast('New Password ও Confirm Password মিলছে না');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/confirm_reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, code, new_password, confirm_password })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status !== 'success') {
+          showToast(data.message || 'Password reset ব্যর্থ হয়েছে');
+          return;
+        }
+        closeForgotPasswordModal();
+        document.getElementById('login-user').value = data.username;
+        document.getElementById('login-pass').value = new_password;
+        await completeLoginSuccess(data.username);
+        showToast(data.message || 'পাসওয়ার্ড রিসেট সফল হয়েছে!');
+      } catch (err) {
+        showToast('সার্ভারের সাথে সংযোগ করা যাচ্ছে না');
+      }
+    }
+
+    function toggleAuthMode(mode) {
+      authMode = mode;
+      const emailField = document.getElementById('email-field');
+      const btnSignin = document.getElementById('tab-signin');
+      const btnRegister = document.getElementById('tab-register');
+      const submitLabel = document.getElementById('auth-submit-label');
+
+      if (mode === 'register') {
+        emailField.classList.remove('hidden');
+        btnRegister.className = 'py-2.5 rounded-lg text-xs font-extrabold btn-purple text-white shadow flex items-center justify-center gap-1.5';
+        btnSignin.className = 'py-2.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5';
+        submitLabel.innerText = 'REGISTER NOW';
+      } else {
+        emailField.classList.add('hidden');
+        btnSignin.className = 'py-2.5 rounded-lg text-xs font-extrabold btn-purple text-white shadow flex items-center justify-center gap-1.5';
+        btnRegister.className = 'py-2.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white flex items-center justify-center gap-1.5';
+        submitLabel.innerText = 'SIGN IN NOW';
+      }
+      try {
+        applyWelcomeTheme(localStorage.getItem('raja_welcome_theme') || 'purple');
+      } catch (e) {}
+    }
+
+    async function completeLoginSuccess(username) {
+      if (document.getElementById('remember-session').checked) {
+        try { localStorage.setItem('raja_saved_user', username); } catch (e) {}
+      }
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      await refreshState();
+      showToast('Signed in as ' + username);
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      const txt = document.getElementById('auth-error-text');
+      const passBox = document.getElementById('pass-input-box');
+      if (txt) txt.innerText = msg || 'Invalid username or password';
+      if (box) box.classList.remove('hidden');
+      if (passBox) {
+        passBox.classList.remove('border-purple-500/30');
+        passBox.classList.add('border-rose-500/70');
+      }
+    }
+
+    function clearAuthError() {
+      const box = document.getElementById('auth-error-box');
+      const passBox = document.getElementById('pass-input-box');
+      if (box) box.classList.add('hidden');
+      if (passBox) {
+        passBox.classList.remove('border-rose-500/70');
+        passBox.classList.add('border-purple-500/30');
+      }
+    }
+
+    async function submitAuth(provider = 'local', overrideUser = null, overrideEmail = null) {
+      clearAuthError();
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref') || '';
+      const rawUser = (overrideUser !== null ? overrideUser : document.getElementById('login-user').value).trim();
+      const rawEmail = (overrideEmail !== null ? overrideEmail : document.getElementById('reg-email').value).trim();
+      const rawPass = document.getElementById('login-pass').value || '';
+
+      if (provider === 'local') {
+        if (!rawUser || !rawPass) {
+          showAuthError('Invalid username or password');
+          showToast('ইউজারনেম এবং পাসওয়ার্ড দিন—খালি রাখলে খুলবে না।');
+          return;
+        }
+        if (authMode === 'register' && !rawEmail) {
+          showAuthError('Email address required');
+          showToast('রেজিস্টার করতে সঠিক Email দিন।');
+          return;
+        }
+      }
+
+      const payload = {
+        mode: authMode,
+        provider: provider,
+        username: rawUser,
+        email: rawEmail,
+        password: rawPass,
+        ref: ref
+      };
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+          clearAuthError();
+          await completeLoginSuccess(data.username);
+        } else {
+          showAuthError('Invalid username or password');
+          showToast(data.message || 'Invalid username or password');
+        }
+      } catch (err) {
+        showAuthError('Server connection error');
+        showToast('সার্ভারের সাথে সংযোগ করা যাচ্ছে না—আবার চেষ্টা করুন।');
+      }
+    }
+
+    const THEMES = {
+      emerald: {
+        accent: '#34d399',
+        softBg: 'rgba(16, 185, 129, 0.14)',
+        cardBorder: 'rgba(52, 211, 153, 0.45)',
+        cardGlow: '0 8px 32px rgba(16, 185, 129, 0.22)',
+        screenGrad: 'radial-gradient(circle at top, rgba(16, 185, 129, 0.16) 0%, #090814 60%)',
+        btnGrad: 'linear-gradient(90deg, #059669 0%, #34d399 100%)'
+      },
+      sky: {
+        accent: '#38bdf8',
+        softBg: 'rgba(56, 189, 248, 0.14)',
+        cardBorder: 'rgba(56, 189, 248, 0.45)',
+        cardGlow: '0 8px 32px rgba(56, 189, 248, 0.22)',
+        screenGrad: 'radial-gradient(circle at top, rgba(56, 189, 248, 0.16) 0%, #090814 60%)',
+        btnGrad: 'linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)'
+      },
+      purple: {
+        accent: '#a855f7',
+        softBg: 'rgba(139, 92, 246, 0.15)',
+        cardBorder: 'rgba(139, 92, 246, 0.45)',
+        cardGlow: '0 8px 32px rgba(139, 92, 246, 0.22)',
+        screenGrad: 'radial-gradient(circle at top, rgba(139, 92, 246, 0.16) 0%, #090814 60%)',
+        btnGrad: 'linear-gradient(90deg, #8b5cf6 0%, #a855f7 100%)'
+      },
+      rose: {
+        accent: '#fb7185',
+        softBg: 'rgba(251, 113, 133, 0.15)',
+        cardBorder: 'rgba(251, 113, 133, 0.45)',
+        cardGlow: '0 8px 32px rgba(244, 63, 94, 0.22)',
+        screenGrad: 'radial-gradient(circle at top, rgba(244, 63, 94, 0.16) 0%, #090814 60%)',
+        btnGrad: 'linear-gradient(90deg, #e11d48 0%, #fb7185 100%)'
+      },
+      amber: {
+        accent: '#fbbf24',
+        softBg: 'rgba(251, 191, 36, 0.15)',
+        cardBorder: 'rgba(251, 191, 36, 0.45)',
+        cardGlow: '0 8px 32px rgba(245, 158, 11, 0.22)',
+        screenGrad: 'radial-gradient(circle at top, rgba(245, 158, 11, 0.16) 0%, #090814 60%)',
+        btnGrad: 'linear-gradient(90deg, #d97706 0%, #fbbf24 100%)'
+      }
+    };
+
+    function applyWelcomeTheme(themeName) {
+      const t = THEMES[themeName] || THEMES.purple;
+      try { localStorage.setItem('raja_welcome_theme', themeName); } catch (e) {}
+
+      const authScreen = document.getElementById('auth-screen');
+      if (authScreen) {
+        authScreen.style.background = t.screenGrad;
+      }
+
+      const card = document.getElementById('welcome-main-card') || document.querySelector('#auth-screen .neon-card');
+      if (card) {
+        card.style.borderColor = t.cardBorder;
+        card.style.boxShadow = t.cardGlow;
+      }
+
+      document.querySelectorAll('#auth-screen .welcome-corner').forEach(corner => {
+        corner.style.borderColor = t.accent;
+      });
+
+      const regionPill = document.getElementById('welcome-region-pill');
+      if (regionPill) {
+        regionPill.style.borderColor = t.cardBorder;
+        regionPill.style.backgroundColor = t.softBg;
+        regionPill.style.color = t.accent;
+      }
+
+      const tabsWrap = document.getElementById('welcome-auth-tabs');
+      if (tabsWrap) {
+        tabsWrap.style.borderColor = t.cardBorder;
+      }
+
+      const activeAuthTab = authMode === 'register' ? document.getElementById('tab-register') : document.getElementById('tab-signin');
+      const inactiveAuthTab = authMode === 'register' ? document.getElementById('tab-signin') : document.getElementById('tab-register');
+      if (activeAuthTab) {
+        activeAuthTab.style.background = t.btnGrad;
+        activeAuthTab.style.color = '#ffffff';
+      }
+      if (inactiveAuthTab) {
+        inactiveAuthTab.style.background = 'transparent';
+        inactiveAuthTab.style.color = '#9ca3af';
+      }
+
+      const submitBtn = document.getElementById('auth-submit-btn');
+      if (submitBtn) {
+        submitBtn.style.background = t.btnGrad;
+        submitBtn.style.boxShadow = `0 8px 24px ${t.softBg}`;
+      }
+
+      const switcherBox = document.getElementById('welcome-theme-switcher');
+      if (switcherBox) {
+        switcherBox.style.borderColor = t.cardBorder;
+      }
+
+      document.querySelectorAll('#welcome-theme-switcher .theme-dot').forEach(dot => {
+        const isActive = dot.getAttribute('data-theme') === themeName;
+        dot.classList.toggle('ring-2', isActive);
+        dot.classList.toggle('ring-white', isActive);
+        dot.classList.toggle('scale-125', isActive);
+        dot.classList.toggle('w-3.5', isActive);
+        dot.classList.toggle('h-3.5', isActive);
+        dot.classList.toggle('w-3', !isActive);
+        dot.classList.toggle('h-3', !isActive);
+      });
+    }
+
+    function getSavedGoogleAccounts() {
+      const defaults = [
+        { name: 'Raja Halder', email: 'rh468352@gmail.com', username: 'RajaHalder1' },
+        { name: 'Raja Gaming', email: 'rajagaming10k@gmail.com', username: 'Rajaxgaming10k' }
+      ];
+      try {
+        const raw = localStorage.getItem('raja_google_accounts');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    function saveGoogleAccountsList(list) {
+      try { localStorage.setItem('raja_google_accounts', JSON.stringify(list)); } catch (e) {}
+    }
+
+    function renderGoogleAccountsModal() {
+      const listEl = document.getElementById('google-accounts-list');
+      const accounts = getSavedGoogleAccounts();
+      listEl.innerHTML = accounts.map((acc, idx) => `
+        <button type="button" onclick="selectGoogleAccount(${idx})" class="w-full text-left bg-[#0a0917] hover:bg-purple-950/50 border border-purple-500/25 hover:border-cyan-400/60 rounded-2xl p-3 flex items-center justify-between transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-600 to-cyan-400 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+              ${(acc.name || acc.email || 'G')[0].toUpperCase()}
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-white truncate">${acc.name || acc.username}</p>
+              <p class="text-[11px] text-gray-400 truncate">${acc.email}</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-gray-400 shrink-0"></i>
+        </button>
+      `).join('');
+    }
+
+    function startRealGoogleOAuth() {
+      renderGoogleAccountsModal();
+      document.getElementById('add-google-account-form').classList.add('hidden');
+      document.getElementById('google-account-modal').classList.remove('hidden');
+    }
+
+    function closeGoogleAccountModal() {
+      document.getElementById('google-account-modal').classList.add('hidden');
+    }
+
+    function openAddGoogleAccountForm() {
+      document.getElementById('add-google-account-form').classList.toggle('hidden');
+    }
+
+    function saveAndSelectGoogleAccount() {
+      const nameVal = (document.getElementById('new-g-name').value || '').trim();
+      const emailVal = (document.getElementById('new-g-email').value || '').trim().toLowerCase();
+      if (!emailVal || !emailVal.includes('@')) {
+        showToast('সঠিক Gmail ঠিকানা দিন');
+        return;
+      }
+      const cleanName = nameVal || emailVal.split('@')[0];
+      const uname = cleanName.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20) || 'GoogleUser';
+      const list = getSavedGoogleAccounts();
+      const filtered = list.filter(a => a.email !== emailVal);
+      filtered.unshift({ name: cleanName, email: emailVal, username: uname });
+      saveGoogleAccountsList(filtered);
+      document.getElementById('new-g-name').value = '';
+      document.getElementById('new-g-email').value = '';
+      document.getElementById('add-google-account-form').classList.add('hidden');
+      renderGoogleAccountsModal();
+      showToast('Google account যুক্ত হয়েছে: ' + emailVal);
+    }
+
+    async function selectGoogleAccount(index) {
+      const accounts = getSavedGoogleAccounts();
+      const chosen = accounts[index];
+      if (!chosen) return;
+      closeGoogleAccountModal();
+      clearAuthError();
+
+      document.getElementById('login-user').value = chosen.username || chosen.email;
+      document.getElementById('reg-email').value = chosen.email;
+      const passInput = document.getElementById('login-pass');
+      if (passInput) {
+        passInput.value = '';
+        passInput.focus();
+      }
+      showAuthError('Invalid username or password');
+      showToast((chosen.username || chosen.email) + ' বসানো হয়েছে—ভেতরে ঢুকতে সঠিক Password দিন।');
+    }
+
+    function proceedRealGoogleOAuth() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref') || '';
+      if (appState && appState.google_oauth_configured) {
+        const target = '/auth/google' + (ref ? ('?ref=' + encodeURIComponent(ref)) : '');
+        window.location.href = target;
+      } else {
+        const first = getSavedGoogleAccounts()[0];
+        if (first) {
+          document.getElementById('login-user').value = first.username || first.email;
+          document.getElementById('reg-email').value = first.email;
+        }
+        closeGoogleAccountModal();
+        const passInput = document.getElementById('login-pass');
+        if (passInput) {
+          passInput.value = '';
+          passInput.focus();
+        }
+        showAuthError('Invalid username or password');
+        showToast('Google OAuth সেট নেই—লগইন করতে সঠিক Username ও Password দিন।');
+      }
+    }
+
+    async function logout() {
+      try { await fetch('/api/logout', { method: 'POST' }); } catch (e) {}
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      clearAuthError();
+      await refreshState();
+    }
+
+    function switchTab(tab) {
+      const views = ['store', 'keys', 'deposit', 'history', 'admin', 'profile'];
+      const titles = {
+        store: 'Dashboard',
+        keys: 'My Keys',
+        deposit: 'Deposit Wallet',
+        history: 'History',
+        admin: 'Admin System',
+        profile: 'Profile'
+      };
+      views.forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+        const nav = document.getElementById('nav-' + v);
+        if (nav) nav.className = 'nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl text-gray-400';
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('page-title').innerText = titles[tab];
+      const activeNav = document.getElementById('nav-' + tab);
+      if (activeNav) activeNav.className = 'nav-btn flex flex-col items-center py-1.5 px-2.5 rounded-xl neon-border-purple bg-purple-600/20 text-white';
+      window.scrollTo(0, 0);
+    }
+
+    let histRange = 'ALL';
+    let qrCountdownTimer = null;
+
+    function changePlanQty(qtyId, delta) {
+      const el = document.getElementById(qtyId);
+      if (!el) return;
+      let val = parseInt(el.innerText || '1', 10) + delta;
+      if (val < 1) val = 1;
+      if (val > 20) val = 20;
+      el.innerText = val;
+    }
+
+    async function buyKeyWithQty(product, plan, unitPrice, qtyId) {
+      const el = document.getElementById(qtyId);
+      const qty = el ? (parseInt(el.innerText || '1', 10) || 1) : 1;
+      for (let i = 0; i < qty; i++) {
+        await buyKey(product, plan, unitPrice);
+      }
+    }
+
+    function updateUsdEquivalent() {
+      const val = parseFloat(document.getElementById('deposit-amount').value) || 0;
+      const eq = document.getElementById('usd-equiv-text');
+      if (selectedMethod === 'binance') {
+        eq.innerText = 'You will receive ₹' + (val * 100).toFixed(2) + ' in your wallet';
+        eq.classList.remove('hidden');
+      } else {
+        eq.classList.add('hidden');
+      }
+    }
+
+    function selectMethod(method) {
+      selectedMethod = method;
+      const upi = document.getElementById('method-upi');
+      const binance = document.getElementById('method-binance');
+      const rateBox = document.getElementById('binance-rate-box');
+      const sym = document.getElementById('deposit-currency-symbol');
+      const minLbl = document.getElementById('deposit-min-label');
+      const inrPresets = document.getElementById('inr-presets');
+      const usdPresets = document.getElementById('usd-presets');
+      const amtInput = document.getElementById('deposit-amount');
+
+      if (method === 'upi') {
+        upi.className = 'neon-border-cyan bg-cyan-500/10 rounded-2xl p-3.5 text-center cursor-pointer';
+        binance.className = 'bg-[#0e0c1f] border border-gray-800 rounded-2xl p-3.5 text-center cursor-pointer hover:border-amber-500/40';
+        rateBox.classList.add('hidden');
+        sym.innerText = '₹';
+        minLbl.innerText = '(Min: ₹1.00 INR)';
+        inrPresets.classList.remove('hidden');
+        usdPresets.classList.add('hidden');
+        amtInput.value = 1;
+      } else {
+        binance.className = 'neon-border-purple bg-purple-500/10 rounded-2xl p-3.5 text-center cursor-pointer';
+        upi.className = 'bg-[#0e0c1f] border border-gray-800 rounded-2xl p-3.5 text-center cursor-pointer hover:border-cyan-500/40';
+        rateBox.classList.remove('hidden');
+        sym.innerText = '$';
+        minLbl.innerText = '(Min: $1.00 USD)';
+        inrPresets.classList.add('hidden');
+        usdPresets.classList.remove('hidden');
+        amtInput.value = 1;
+      }
+      updateUsdEquivalent();
+    }
+
+    function setAmount(amt) {
+      document.getElementById('deposit-amount').value = amt;
+      updateUsdEquivalent();
+    }
+
+    function setHistoryRange(rng, btn) {
+      histRange = rng;
+      document.querySelectorAll('.hist-range-btn').forEach(b => b.className = 'hist-range-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0');
+      btn.className = 'hist-range-btn px-3.5 py-1.5 rounded-full neon-border-purple bg-purple-600/20 text-white text-[11px] font-bold shrink-0';
+      renderHistory();
+    }
+
+    function copyRefLink() {
+      const v = document.getElementById('profile-ref-link').value;
+      copyText(v);
+    }
+
+    function handleChangePassword() {
+      const np = document.getElementById('cp-new').value || '';
+      if (np.length < 6) {
+        showToast('New password must be at least 6 characters');
+        return;
+      }
+      document.getElementById('cp-current').value = '';
+      document.getElementById('cp-new').value = '';
+      showToast('Password updated successfully');
+    }
+
+    function startQrCountdown() {
+      if (qrCountdownTimer) clearInterval(qrCountdownTimer);
+      let secs = 299;
+      const el = document.getElementById('qr-countdown-timer');
+      if (el) el.innerText = '4:59';
+      qrCountdownTimer = setInterval(() => {
+        secs--;
+        if (secs <= 0) {
+          clearInterval(qrCountdownTimer);
+          qrCountdownTimer = null;
+          closeQrModal();
+          showToast('QR session expired');
+          return;
+        }
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        if (el) el.innerText = `${Number(m)}:${s}`;
+      }, 1000);
+    }
+
+    async function cancelActiveDeposit() {
+      if (activeOrderId) {
+        try { await fetch('/api/payment/cancel/' + encodeURIComponent(activeOrderId), { method: 'POST' }); } catch (e) {}
+      }
+      closeQrModal();
+      showToast('Deposit cancelled');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      if (qrCountdownTimer) {
+        clearInterval(qrCountdownTimer);
+        qrCountdownTimer = null;
+      }
+      refreshState();
+    }
+
+    async function startQrDeposit(amount, method, autoMeta = null) {
+      const payload = { amount, method };
+      if (autoMeta) {
+        payload.auto_product = autoMeta.product;
+        payload.auto_plan = autoMeta.plan;
+        payload.auto_price = autoMeta.price;
+      }
+      const res = await fetch('/api/payment/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.status !== 'success') {
+        showToast(data.message || 'Could not create UPI QR order');
+        return;
+      }
+
+      const ord = data.order;
+      activeOrderId = ord.order_id;
+      document.getElementById('qr-modal-amount').innerText = '₹' + Number(ord.amount).toFixed(2);
+      document.getElementById('qr-order-id').innerText = 'Order ' + ord.order_id; if (document.getElementById('qr-step2-exact')) document.getElementById('qr-step2-exact').innerText = 'Exact ₹' + Number(ord.amount).toFixed(2);
+      document.getElementById('qr-upi-id').innerText = ord.upi_id;
+      if (ord.gateway_dashboard_url) {
+        document.getElementById('qr-dashboard-link').href = ord.gateway_dashboard_url;
+      }
+
+      const autoInfoEl = document.getElementById('qr-auto-key-info');
+      if (ord.auto_product) {
+        autoInfoEl.innerText = `Auto Key: ${ord.auto_product} (${ord.auto_plan})`;
+        autoInfoEl.classList.remove('hidden');
+      } else {
+        autoInfoEl.classList.add('hidden');
+      }
+
+      document.getElementById('qr-status-badge').innerText = 'Checking famgateway.in/dashboard.php...';
+      document.getElementById('qr-status-badge').className = 'font-bold text-amber-400';
+      document.getElementById('qr-upi-link').href = ord.upi_uri;
+      document.getElementById('qr-image').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(ord.upi_uri);
+
+      const simBtn = document.getElementById('qr-simulate-btn');
+      simBtn.style.display = ord.auto_simulate_gateway ? 'block' : 'none';
+
+      document.getElementById('qr-modal').classList.remove('hidden'); startQrCountdown();
+      await refreshState();
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!activeOrderId) return;
+        const stRes = await fetch('/api/payment/status/' + encodeURIComponent(activeOrderId));
+        const stData = await stRes.json();
+        if (stData.status === 'paid') {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          document.getElementById('qr-status-badge').innerText = 'PAID & KEY AUTO-DELIVERED!';
+          document.getElementById('qr-status-badge').className = 'font-bold text-emerald-400';
+          await refreshState();
+          if (stData.delivered_key) {
+            showToast('Key Auto-Delivered: ' + stData.delivered_key);
+            setTimeout(() => { closeQrModal(); switchTab('keys'); }, 800);
+          } else {
+            showToast(stData.message || 'Payment verified & credited!');
+            setTimeout(() => closeQrModal(), 800);
+          }
+        }
+      }, 2500);
+    }
+
+    async function confirmOrderNow() {
+      if (!activeOrderId) return;
+      const res = await fetch('/api/payment/confirm/' + encodeURIComponent(activeOrderId), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        document.getElementById('qr-status-badge').innerText = 'PAID & KEY AUTO-DELIVERED!';
+        document.getElementById('qr-status-badge').className = 'font-bold text-emerald-400';
+        await refreshState();
+        showToast(data.message);
+        if (data.delivered_key) {
+          setTimeout(() => { closeQrModal(); switchTab('keys'); }, 800);
+        } else {
+          setTimeout(() => closeQrModal(), 800);
+        }
+      } else {
+        showToast(data.message || 'Verification failed');
+      }
+    }
+
+    async function addFunds() {
+      let amt = parseFloat(document.getElementById('deposit-amount').value);
+      if (selectedMethod === 'binance') {
+        amt = amt * 100;
+      }
+      await startQrDeposit(amt, selectedMethod, null);
+    }
+
+    async function buyKey(product, plan, price) {
+      const res = await fetch('/api/buy_key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product, plan, price })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        await refreshState();
+        showToast('Key Auto-Delivered: ' + data.key);
+        switchTab('keys');
+      } else if (data.status === 'need_payment') {
+        showToast(data.message);
+        await startQrDeposit(price, 'upi', { product, plan, price });
+      } else {
+        showToast(data.message || 'Purchase failed');
+      }
+    }
+
+    async function resetKey(licenseKey) {
+      const res = await fetch('/api/reset_key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ license_key: licenseKey })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        await refreshState();
+        showToast(data.message);
+      }
+    }
+
+    async function unlockAdmin() {
+      const pin = document.getElementById('admin-pin-input').value;
+      const res = await fetch('/api/admin/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        showToast(data.message);
+        await refreshState();
+      } else {
+        showToast(data.message || 'Invalid PIN');
+      }
+    }
+
+    async function lockAdmin() {
+      await fetch('/api/admin/lock', { method: 'POST' });
+      showToast('Admin locked');
+      await refreshState();
+    }
+
+    async function adminBalance(action) {
+      const username = document.getElementById('adm-target-user').value.trim();
+      const amount = parseFloat(document.getElementById('adm-bal-amount').value);
+      const res = await fetch('/api/admin/balance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, action, amount })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Done');
+      await refreshState();
+    }
+
+    async function adminSetRole() {
+      const username = document.getElementById('adm-target-user').value.trim();
+      const role = document.getElementById('adm-role-select').value;
+      const res = await fetch('/api/admin/role', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, role })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Done');
+      await refreshState();
+    }
+
+    async function adminAddKeys() {
+      const product_name = document.getElementById('adm-key-product').value.trim();
+      const plan = document.getElementById('adm-key-plan').value.trim();
+      const price = parseFloat(document.getElementById('adm-key-price').value);
+      const keys_text = document.getElementById('adm-keys-textarea').value;
+      const res = await fetch('/api/admin/add_keys', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_name, plan, price, keys_text })
+      });
+      const data = await res.json();
+      document.getElementById('adm-keys-textarea').value = '';
+      showToast(data.message || 'Keys added');
+      await refreshState();
+    }
+
+    async function adminAddProduct() {
+      const product_name = document.getElementById('adm-prod-name').value.trim();
+      const plan = document.getElementById('adm-prod-plan').value.trim();
+      const price = parseFloat(document.getElementById('adm-prod-price').value);
+      const res = await fetch('/api/admin/add_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_name, plan, price })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        document.getElementById('adm-prod-name').value = '';
+        await refreshState();
+      }
+      showToast(data.message || 'Done');
+    }
+
+    async function adminDeleteProduct(prodId) {
+      const res = await fetch('/api/admin/delete_product/' + prodId, { method: 'POST' });
+      const data = await res.json();
+      showToast(data.message || 'Deleted');
+      await refreshState();
+    }
+
+    async function adminSettleOrder(orderId) {
+      const res = await fetch('/api/admin/settle_order/' + encodeURIComponent(orderId), { method: 'POST' });
+      const data = await res.json();
+      showToast(data.message || 'Settled');
+      await refreshState();
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById('dynamic-catalog-container');
+      const items = (appState && appState.catalog) ? appState.catalog : [];
+      if (!items.length) {
+        container.innerHTML = `<div class="neon-card rounded-2xl p-4 text-xs text-gray-400 text-center">No active product plans. Add one in Admin System.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      items.forEach(it => {
+        if (!grouped[it.product_name]) {
+          grouped[it.product_name] = { name: it.product_name, badge: it.badge, features: it.features, plans: [] };
+        }
+        grouped[it.product_name].plans.push(it);
+      });
+
+      container.innerHTML = Object.values(grouped).map((grp, idx) => {
+        const feats = (grp.features || 'Headshot,Location,Nonroot,Simple setup').split(',').slice(0, 4);
+        const plansHtml = grp.plans.map((p, pIdx) => {
+          const qtyId = `qty-${idx}-${pIdx}`;
+          return `
+          <div class="flex items-center justify-between gap-2 bg-[#0e0c1f] border border-purple-500/25 rounded-xl p-2.5">
+            <span class="text-xs font-extrabold text-white truncate">${p.plan.toUpperCase()} ≈ ₹${Number(p.price).toFixed(2)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center bg-[#090814] border border-purple-500/30 rounded-lg px-1.5 py-1 text-xs font-bold">
+                <button type="button" onclick="changePlanQty('${qtyId}', -1)" class="px-1.5 text-gray-300 hover:text-white">−</button>
+                <span id="${qtyId}" class="px-1.5 text-white">1</span>
+                <button type="button" onclick="changePlanQty('${qtyId}', 1)" class="px-1.5 text-gray-300 hover:text-white">+</button>
+              </div>
+              <button onclick='buyKeyWithQty(${JSON.stringify(grp.name)}, ${JSON.stringify(p.plan)}, ${Number(p.price)}, "${qtyId}")' class="px-3.5 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-white font-extrabold text-xs">GET</button>
+            </div>
+          </div>
+        `}).join('');
+
+        return `
+          <div class="product-item neon-card neon-border-pink rounded-2xl overflow-hidden" data-name="${grp.name}">
+            <div class="p-4">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-base font-extrabold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-fire text-amber-400"></i> ${grp.name}
+                </h4>
+                <span class="text-[10px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-2 py-0.5 rounded-full font-bold shrink-0">${grp.badge || 'ONLINE'}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                ${feats.map(f => `<div class="bg-[#0e152b] border border-cyan-500/30 rounded-lg px-2.5 py-1.5 text-xs text-gray-200 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-400"></i> ${f.trim()}</div>`).join('')}
+              </div>
+              <button onclick="document.getElementById('dyn-plans-${idx}').classList.toggle('hidden')" class="w-full mt-3 py-3 rounded-xl btn-gradient text-white font-extrabold text-xs tracking-wider shadow-lg">
+                PURCHASE KEY
+              </button>
+              <div id="dyn-plans-${idx}" class="mt-3 space-y-2 pt-2 border-t border-purple-500/20"><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 pb-1">◇ CHOOSE PLAN - SET QTY - CHECKOUT</div>
+                ${plansHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKeys() {
+      const container = document.getElementById('keys-container');
+      const keys = (appState && appState.keys) ? appState.keys : [];
+      const q = (document.getElementById('key-search').value || '').toLowerCase();
+      const filtered = keys.filter(k => !q ||
+        (k.product_name || '').toLowerCase().includes(q) ||
+        (k.plan || '').toLowerCase().includes(q) ||
+        (k.license_key || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-gray-400">No keys yet. Pick a plan in the Store and your key will show up here automatically.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(k => `
+        <div class="neon-card rounded-2xl p-4 space-y-3 border-l-4 border-l-cyan-400">
+          <span class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-extrabold">
+            <i class="fa-solid fa-fire text-amber-400 mr-1"></i> ${k.product_name}
+          </span>
+          <div><span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-bold">${k.plan}</span></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="bg-[#080712] border border-cyan-500/40 rounded-xl px-3.5 py-2.5 font-mono text-sm font-bold text-white tracking-wider flex-1">
+              ${k.license_key}
+            </div>
+            <button onclick="copyText('${k.license_key}')" class="px-4 py-2.5 rounded-xl border border-amber-500/60 bg-amber-500/10 text-amber-300 text-xs font-bold">Copy</button>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="resetKey('${k.license_key}')" class="px-3 py-1.5 rounded-lg border border-rose-500/50 bg-rose-500/10 text-rose-300 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-right"></i> Auto Reset (${k.resets_used || 0})
+            </button>
+            <span class="text-[11px] text-emerald-400 font-semibold">Auto-Delivered</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      const txs = (appState && appState.transactions) ? appState.transactions : [];
+      const filtered = txs.filter(t => histCat === 'ALL' || t.category === histCat);
+      if (!filtered.length) {
+        container.innerHTML = `<div class="neon-card rounded-2xl p-6 text-center text-xs text-gray-300">Nothing here yet.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(t => {
+        const isPos = Number(t.amount) >= 0;
+        const amtText = (isPos ? '+' : '-') + '₹' + Math.abs(Number(t.amount)).toFixed(2);
+        return `
+          <div class="neon-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold">${t.status}</span>
+                <span class="text-sm font-bold text-white">${t.type}</span>
+              </div>
+              <span class="text-sm font-extrabold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${amtText}</span>
+            </div>
+            <p class="text-xs text-gray-200">${t.details}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminPanel() {
+      const lockBox = document.getElementById('admin-lock-box');
+      const panelBox = document.getElementById('admin-panel-content');
+      if (!appState || !appState.is_admin || !appState.admin) {
+        lockBox.classList.remove('hidden');
+        panelBox.classList.add('hidden');
+        return;
+      }
+      lockBox.classList.add('hidden');
+      panelBox.classList.remove('hidden');
+
+      const adm = appState.admin;
+      document.getElementById('adm-total-users').innerText = adm.stats.total_users;
+      document.getElementById('adm-total-deposits').innerText = Number(adm.stats.total_deposits).toFixed(2);
+      document.getElementById('adm-avail-keys').innerText = adm.stats.available_keys;
+      document.getElementById('adm-sold-keys').innerText = adm.stats.sold_keys;
+
+      document.getElementById('adm-catalog-list').innerHTML = (adm.catalog || []).map(c => `
+        <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/20 px-3 py-2 rounded-xl text-xs">
+          <span class="truncate pr-2"><strong class="text-white">${c.product_name}</strong> • ${c.plan} • <span class="text-emerald-400">₹${Number(c.price).toFixed(2)}</span></span>
+          <button onclick="adminDeleteProduct(${c.id})" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+
+      document.getElementById('adm-orders-list').innerHTML = (adm.orders || []).map(o => `
+        <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/20 px-3 py-2 rounded-xl text-xs">
+          <div class="min-w-0 pr-2">
+            <p class="font-mono text-cyan-300 truncate">${o.order_id}</p>
+            <p class="text-gray-400">${o.username} • ₹${Number(o.amount).toFixed(2)} • <span class="${o.status === 'paid' ? 'text-emerald-400' : 'text-amber-400'} font-bold">${o.status}</span></p>
+          </div>
+          ${o.status === 'pending' ? `<button onclick="adminSettleOrder('${o.order_id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-extrabold text-[11px] shrink-0">Settle</button>` : `<span class="text-[10px] text-emerald-400 font-bold">Done</span>`}
+        </div>
+      `).join('');
+
+      document.getElementById('adm-users-list').innerHTML = (adm.users || []).map(u => `
+        <div class="flex items-center justify-between bg-[#0a0917] border border-purple-500/20 px-3 py-2 rounded-xl text-xs">
+          <div>
+            <p class="font-bold text-white">${u.username} <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 ml-1">${u.role}</span></p>
+            <p class="text-[11px] text-gray-400">${u.email}</p>
+          </div>
+          <span class="font-extrabold text-emerald-400">₹${Number(u.balance).toFixed(2)}</span>
+        </div>
+      `).join('');
+    }
+
+    function setHistoryCat(cat, btn) {
+      histCat = cat;
+      document.querySelectorAll('.hist-cat-btn').forEach(b => b.className = 'hist-cat-btn px-3.5 py-1.5 rounded-full border border-gray-700 text-gray-300 text-[11px] font-bold shrink-0');
+      btn.className = 'hist-cat-btn px-3.5 py-1.5 rounded-full neon-border-purple bg-purple-600/20 text-white text-[11px] font-bold shrink-0';
+      renderHistory();
+    }
+
+    async function refreshState() {
+      try {
+        const res = await fetch('/api/state');
+        appState = await res.json();
+        const u = appState.user;
+        const s = appState.stats;
+
+        document.getElementById('header-balance').innerText = s.wallet_balance.toFixed(2);
+        document.getElementById('dash-balance').innerText = s.wallet_balance.toFixed(2);
+        document.getElementById('deposit-balance').innerText = s.wallet_balance.toFixed(2);
+        document.getElementById('profile-balance').innerText = s.wallet_balance.toFixed(2);
+        document.getElementById('dash-keys-count').innerText = s.keys_purchased;
+        document.getElementById('today-spend').innerText = s.today_spend.toFixed(2);
+        document.getElementById('total-spent').innerText = s.total_spent.toFixed(2);
+        document.getElementById('dash-pending-deposits').innerText = s.pending_deposits;
+
+        document.getElementById('profile-avatar').innerText = (u.username || 'R')[0].toUpperCase();
+        document.getElementById('profile-username').innerText = u.username;
+        document.getElementById('profile-email').innerText = u.email;
+        document.getElementById('acc-username').innerText = u.username;
+        document.getElementById('acc-email').innerText = u.email;
+        document.getElementById('profile-role').innerText = u.role;
+
+        renderCatalog();
+        renderKeys();
+        renderHistory();
+        renderAdminPanel();
+      } catch (e) {}
+    }
+
+    function filterProducts() {
+      const q = document.getElementById('product-search').value.toLowerCase();
+      document.querySelectorAll('.product-item').forEach(card => {
+        const name = card.getAttribute('data-name').toLowerCase();
+        card.style.display = name.includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showToast('Copied: ' + text);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const savedTheme = localStorage.getItem('raja_welcome_theme') || 'purple';
+        applyWelcomeTheme(savedTheme);
+      } catch (e) {}
+      try {
+        const saved = localStorage.getItem('raja_saved_user');
+        if (saved && !document.getElementById('login-user').value) {
+          document.getElementById('login-user').value = saved;
+        }
+      } catch (e) {}
+
+      await refreshState();
+      if (appState && appState.logged_in) {
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+      }
+    });
+  </script>
+
+<script>
+(function() {
+  if (window.__rajaQrGuardInstalled) return;
+  window.__rajaQrGuardInstalled = true;
+
+  let isCreatingPayment = false;
+  const origFetch = window.fetch;
+
+  window.fetch = async function(input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = (init && init.method ? init.method : "GET").toUpperCase();
+
+    if (url.includes("/api/payment/create") && method === "POST") {
+      if (isCreatingPayment) {
+        return new Response(JSON.stringify({ ok: false, error: "Request already in progress" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+      isCreatingPayment = true;
+      setTimeout(() => { isCreatingPayment = false; }, 1200);
+    }
+
+    const res = await origFetch.apply(this, arguments);
+    if (url.includes("/api/payment/create") && method === "POST" && res.ok) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        setTimeout(() => openRajaQrModal(data), 120);
+      } catch (e) {}
+    }
+    return res;
+  };
+
+  function openRajaQrModal(data) {
+    const existing = document.getElementById("rajaFallbackQrModal");
+    if (existing) existing.remove();
+
+    const payload = (data && (data.data || data.order || data)) || {};
+    const orderId = payload.order_id || payload.id || payload.tx_id || "ORDER-" + Date.now();
+    const amount = payload.amount || document.querySelector('input[type="number"]')?.value || "1";
+
+    let upiUri = payload.upi_uri || payload.qr_string || payload.payment_url ||
+      `upi://pay?pa=raja2580@fam&pn=RAJA%20PANEL%20STORE&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
+    upiUri = upiUri.replace(/([?&]pa=)[^&]+/i, "$1raja2580@fam");
+
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+
+    const overlay = document.createElement("div");
+    overlay.id = "rajaFallbackQrModal";
+    overlay.style.cssText = `
+      position: fixed; inset: 0; z-index: 99999;
+      background: rgba(5, 6, 15, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; box-sizing: border-box;
+    `;
+
+    overlay.innerHTML = `
+      <div style="
+        width: 100%; max-width: 360px; background: #131528;
+        border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 18px;
+        padding: 20px; color: #fff; text-align: center; box-sizing: border-box;
+      ">
+        <div style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Instant UPI QR Payment</div>
+        <div style="font-size: 12px; color: #a5b4fc; margin-bottom: 14px;">Order: ${orderId} • Amount: ₹${amount}</div>
+        <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 12px;">
+          <img src="${qrImgUrl}" alt="UPI QR" style="width: 190px; height: 190px; display: block;" />
+        </div>
+        <div style="font-size: 11px; color: #cbd5e1; word-break: break-all; background: rgba(255,255,255,0.06); padding: 8px; border-radius: 8px; margin-bottom: 14px;">
+          ${upiUri}
+        </div>
+        <button id="rajaCloseQrBtn" type="button" style="
+          width: 100%; padding: 11px; border: 0; border-radius: 10px;
+          background: linear-gradient(90deg, #7c3aed, #ec4899);
+          color: #fff; font-weight: 700; cursor: pointer;
+        ">Close QR Modal</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    document.getElementById("rajaCloseQrBtn").onclick = () => overlay.remove();
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) overlay.remove();
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

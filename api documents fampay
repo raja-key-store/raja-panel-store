@@ -1,0 +1,143 @@
+    window.location.href = "/order-success?order_id=" + orderId;
+  } else if (data.status === "expired") {
+    clearInterval(pollInterval);
+    alert("Payment session timed out. Please generate a new QR.");
+  }
+}, 3000); // 3-second interval
+```
+
+---
+
+## 4. Universal Architecture & Reference Implementations
+
+FamGateway is an agnostic REST gateway engineered for any digital stack â€” Websites, SaaS billing, mobile applications (Flutter / React Native), Telegram bots, WhatsApp stores, and custom microservices.
+
+### Python SDK Quickstart (`pip install famgateway`)
+```python
+from famgateway import FamGateway
+import time
+
+fg = FamGateway(api_key="YOUR_API_KEY")
+
+# 1. Create order
+order = fg.create_order(amount=499.00)
+print("Scan QR to Pay:", order.qr_url)
+
+# 2. Check status (or poll)
+for _ in range(100):
+    time.sleep(3)
+    status = fg.get_status(order.order_id)
+    if status.is_paid:
+        print(f"Payment Captured! UTR: {status.utr}, Payer: {status.sender_name}")
+        break
+    elif status.is_expired:
+        print("Order expired.")
+        break
+```
+
+### B. Web Backend: Node.js (Express)
+```javascript
+const express = require('express');
+const crypto = require('crypto');
+const app = express();
+app.use(express.json());
+
+const API_KEY = process.env.FAMGATEWAY_API_KEY || 'YOUR_FAMGATEWAY_API_KEY';
+
+// 1. Create Checkout endpoint
+app.post('/api/create-checkout', async (req, res) => {
+  const { amount, customerName } = req.body;
+
+  const resp = await fetch('https://famgateway.in/api/create-order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      api_key: API_KEY,
+      amount: amount || 499.00,
+      customer_name: customerName,
+      redirect_url: 'https://yoursite.com/payment-success'
+    })
+  });
+| :--- | :--- | :--- | :--- |
+| `new FamGateway($apiKey)` | `$apiKey` (string) | `FamGateway` | Initializes client with your secret merchant API Key. |
+| `$fg->createPayment(...)` | `$amount`, `$redirectUrl = ''`, `$webhookUrl = ''` | `void` (redirect) | Creates order and immediately redirects customer browser to hosted checkout page. |
+| `$fg->createOrder(...)` | `$amount`, `$params = []` | `array` | Headless order creation. Returns full array with `order_id`, `checkout_url`, `qr_url`, and `upi_intent` without redirecting. |
+| `$fg->getOrderStatus(...)` | `$orderId` (string) | `array` | Queries authoritative verification endpoint. Returns payment status, Bank UTR, and payer name. |
+| `$fg->verifyWebhook(...)` | `$rawPostData` (string), `$signature` (string) | `array|false` | Timing-safe signature validator using `hash_equals()`. Returns decoded JSON payload if authentic, or false if forged. |
+
+---
+
+### C. Official WHMCS Payment Gateway Module
+
+- **Module Package:** [`FamGateway-WHMCS-Module.zip`](https://famgateway.in/FamGateway-WHMCS-Module.zip)
+- **Target Audience:** Web hosting providers, VPS & dedicated server sellers, domain registrars running WHMCS.
+- **Transaction Fees:** 0% platform fee. All customer payments transfer directly into your personal FamPay UPI VPA.
+- **Compatibility:** WHMCS v8.x and v7.x
+
+#### 3-Step WHMCS Installation Guide
+1. **Upload Module Files:** Download `FamGateway-WHMCS-Module.zip`, extract, and upload the `modules/` folder directly to your WHMCS root directory (e.g., `public_html/whmcs/`). This automatically places `modules/gateways/famgateway.php` and `modules/gateways/callback/famgateway.php`.
+2. **Activate in Admin Panel:** Log in to your WHMCS Admin Panel. Navigate to **Configuration (System Settings) -> Payment Gateways -> All Payment Gateways** tab. Click on **FamGateway (0% Fee UPI)** to activate.
+3. **Configure API Key:** Check the *Show on Order Form* checkbox, paste your secret **API Key** from your FamGateway merchant dashboard, and click *Save Changes*. Invoices will now display a dynamic "Pay with UPI" checkout button and auto-mark as **Paid** with Bank UTR upon payment.
+
+---
+
+### D. Reference Payment Bot Implementations
+
+- **Python Telegram Bot Engine:** Complete asynchronous implementation using `pyTelegramBotAPI` + `famgateway`. Features non-blocking auto-polling daemon threads, dynamic QR photo upload, and automatic message deletion upon payment or session expiry. See [Section 4: Telegram Bot](#d-telegram-bot-implementation).
+- **Python WhatsApp Payment Bot:** Automated WhatsApp store implementation using Flask webhooks + Meta WhatsApp Cloud API / Twilio. Generates instant UPI dynamic QR links and executes instant product delivery upon webhook confirmation. See [WhatsApp Integration Guide](https://famgateway.in/blog/how-to-accept-fampay-upi-payments-on-whatsapp-automation-bot.php).
+
+---
+
+### E. OpenAPI 3.1.0 Specification & Postman Collection
+
+- **Specification URL:** [`https://famgateway.in/openapi.json`](https://famgateway.in/openapi.json)
+- **Format:** OpenAPI 3.1.0 JSON Schema
+- **Features:** Complete schema definitions for all request parameters, response models (`OrderResponse`, `OrderStatus`), webhook event formats, and HTTP error codes.
+- **Tooling Support:** Import directly into **Postman**, **Insomnia**, **Swagger UI**, or code generator CLI tools (`openapi-generator`, `fernc`) to auto-compile client libraries in Go, Java, C#, TypeScript, or Swift.
+
+---
+
+### Platform Legal Credentials & Developer Community
+- **Operating Legal Entity:** ARYANISPE (Ministry of MSME Reg: `UDYAM-BR-28-0050000`)
+- **Founder & Maintainer:** Aryan Gupta ([@aryanispe](https://github.com/aryanispe))
+- **Live System Status Monitor:** [https://famgateway.in/status.php](https://famgateway.in/status.php)
+- **Telegram Developer Community:** [https://t.me/aryanispe_related](https://t.me/aryanispe_related) (3,000+ Developers)
+- **YouTube Tutorials:** [https://www.youtube.com/@aryanispe](https://www.youtube.com/@aryanispe) (1,390+ Subscribers)
+- **Direct WhatsApp Developer Support:** [+91 9771348544](https://wa.me/919771348544?text=Hello%2C%20I%20came%20from%20FamGateway%20Documentation)
+
+---
+
+## 10. Architecture Philosophy & Frequently Asked Questions (FAQs)
+
+FamGateway is intentionally designed around a non-custodial, developer-first architecture. Below are detailed technical explanations for our key design decisions:
+
+### Q1. Why is there no programmatic refund API endpoint (`/api/refund`)?
+**Because FamGateway is 100% Non-Custodial.**  
+Traditional payment aggregators (Razorpay, Stripe, Cashfree) hold customer funds in nodal escrow accounts for 2â€“3 business days (T+2 settlement) and charge a 2% transaction fee. This gives them unilateral authority to debit customer refunds directly from their ledger balance. In contrast, FamGateway charges **0% platform fees** and never touches, holds, or escrows your money. 100% of customer funds transfer peer-to-peer directly into your personal FamPay UPI wallet instantly. Because FamGateway has zero debit permissions on your personal bank account, all refunds are handled manually by you directly from your FamApp or UPI mobile banking app.
+
+### Q2. Why does the platform verify payments via Gmail IMAP rather than direct bank switch hooks?
+**To eliminate corporate paperwork, GSTIN mandates, and current account restrictions for independent creators.**  
+Direct banking switches require registered private limited entities, current account merchant underwriting, audited balance sheets, and weeks of compliance verification. FamGateway enables students, solo developers, and early-stage startups to accept automated UPI payments with zero paperwork and a personal savings account. Our low-latency IMAP engine evaluates incoming bank confirmation emails in volatile RAM in under 5 milliseconds with 256-bit AES encryption, verifying payments without exposing your personal banking credentials.
+
+### Q3. Why does FamGateway support only UPI in INR (no international credit cards)?
+FamGateway is specialized for India's National Payments Corporation of India (NPCI) UPI network. UPI represents India's most ubiquitous, instant, zero-MDR payment rail. For international cross-border transactions in foreign currencies (USD/EUR) requiring Visa/Mastercard processing, custodial international processors (like Stripe) are recommended. FamGateway exists specifically to solve frictionless, zero-fee domestic peer-to-peer UPI payments without corporate overhead.
+
+### Q4. Why do dynamic payment sessions expire after 5 minutes (300 seconds)?
+**To prevent stale payment collisions and match Indian banking session standards.**  
+When concurrent customers check out simultaneously, FamGateway pairs exact Order IDs embedded in the UPI transaction note with Bank UTR idempotency locking. The 5-minute (300-second) dynamic QR window matches standard NPCI banking session timeouts, prevents abandoned checkouts from lingering indefinitely, and protects merchants against delayed or confused transfers while giving genuine buyers plenty of time to scan and approve.
+
+### Q5. What happens if a customer takes a screenshot of the QR and pays after closing the browser?
+**Payments are automatically captured by our background reconciliation engine.**  
+Even if the buyer closes the checkout tab, our autonomous 1-minute background reconciliation daemon scans all newly synced bank credits against active pending orders. The moment the customer transfers funds, the engine locks the Bank UTR, updates order status to `success`, and fires your webhook automatically.
+
+### Q6. Do I need a separate webhook signing secret, or do I use my master API Key?
+**FamGateway intentionally uses your Merchant Default API Key as the cryptographic HMAC-SHA256 secret.** There is no separate or secondary webhook secret to configure. When verifying the X-FamGateway-Signature header on incoming webhooks, pass your active FamGateway API Key as the secret key. This unified key architecture eliminates configuration drift and simplifies secrets management across staging and production.
+
+### Q7. How should I test payment verification and webhook delivery in development?
+**Test directly using small live micro-transactions (e.g., Re. 1.00).** Because FamGateway operates on a 100% zero-fee, non-custodial rail, testing with Re. 1.00 incurs zero deductions or gateway fees &mdash; the full amount transfers peer-to-peer into your own FamPay wallet instantly. This allows you to verify real bank UTR generation, automated Gmail email parsing, and production webhook delivery in true real-world conditions.
+
+### Q8. Why is enabling IMAP inside Gmail settings mandatory if I already generated an App Password?
+**Because Google enforces a two-tier protocol check on mailboxes.** An App Password grants application-level authentication, but Google's mail server will reject all IMAP connection handshakes (imap.gmail.com:993) if the IMAP transport protocol is toggled off in your mailbox settings. Many Gmail accounts have IMAP disabled by default. Enabling IMAP under [Gmail Settings &rarr; Forwarding and POP/IMAP](https://mail.google.com/mail/u/0/#settings/fwdandpop) ensures Google accepts incoming socket handshakes.
+
+### Q9. How does FamGateway handle high-concurrency traffic and API rate limits?
+mitigation and standard IP burst limits (~120 req/min per IP). For status checks, frontend checkouts poll /api/checkout-status.php every 3 to 5 seconds. To protect your connected Gmail account from Google IMAP connection bans, our backend enforces a 5-second per-merchant concurrency cooldown on IMAP inbox connects. For large enterprise volumes (>500 concurrent orders), merchants should rely on our parallel Webhook Fan-Out architecture for zero-polling, instant fulfillment  

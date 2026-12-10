@@ -1,0 +1,598 @@
+import re
+
+with open("templates/index.html", "r", encoding="utf-8") as f:
+    src = f.read()
+
+# আগের rajaScanPayStyle ও rajaScanPayScript ব্লক সরিয়ে নতুন আপডেটেড ব্লক বসানো
+src = re.sub(
+    r'<style id="rajaScanPayStyle">.*?</style>\s*<script id="rajaScanPayScript">.*?</script>',
+    "",
+    src,
+    flags=re.S,
+)
+
+updated_scan_pay_block = '''
+<style id="rajaScanPayStyle">
+  .raja-legacy-qr-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .raja-sp-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 6, 18, 0.92);
+    backdrop-filter: blur(6px);
+    z-index: 99999;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12px 14px;
+    overflow-y: auto;
+  }
+  .raja-sp-backdrop.active {
+    display: flex;
+  }
+  .raja-sp-card {
+    width: 100%;
+    max-width: 390px;
+    background: #141129;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 20px;
+    padding: 14px 16px;
+    margin: auto;
+    color: #ffffff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  .raja-sp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .raja-sp-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .raja-sp-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .raja-sp-amount {
+    font-size: 26px;
+    font-weight: 800;
+    color: #22c55e;
+    margin: 2px 0 2px;
+    line-height: 1.15;
+  }
+  .raja-sp-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+  }
+  .raja-sp-qr-row {
+    display: flex;
+    gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .raja-sp-qr-box {
+    width: 124px;
+    height: 124px;
+    min-width: 124px;
+    min-height: 124px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .raja-sp-qr-box img,
+  .raja-sp-qr-box canvas {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    display: block;
+  }
+  .raja-sp-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .raja-sp-step {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 11.5px;
+    line-height: 1.28;
+  }
+  .raja-sp-num {
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(129, 140, 248, 0.5);
+    color: #c7d2fe;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .raja-sp-meta {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .raja-sp-timer-box {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .raja-sp-timer-label {
+    font-size: 10.5px;
+    letter-spacing: 0.5px;
+    color: #fbbf24;
+    font-weight: 700;
+  }
+  .raja-sp-timer-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fde68a;
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .raja-sp-waiting {
+    background: rgba(234, 179, 8, 0.14);
+    border: 1px solid rgba(234, 179, 8, 0.35);
+    color: #facc15;
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .raja-sp-note {
+    font-size: 11px;
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .raja-sp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .raja-sp-upi-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+    box-sizing: border-box;
+  }
+  .raja-sp-cancel-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  /* দ্বিতীয় ছবির (Payment expired) স্ক্রিন স্টাইল */
+  .raja-exp-view {
+    display: none;
+    text-align: center;
+    padding: 16px 8px 10px;
+  }
+  .raja-exp-view.active {
+    display: block;
+  }
+  .raja-exp-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fb7185;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .raja-exp-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 10px;
+  }
+  .raja-exp-desc {
+    font-size: 13px;
+    line-height: 1.48;
+    color: #cbd5e1;
+    margin: 0 auto 14px;
+    max-width: 310px;
+  }
+  .raja-exp-order {
+    font-size: 12.5px;
+    color: #94a3b8;
+    margin-bottom: 18px;
+  }
+  .raja-exp-regen-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, #ef4444, #fb7185);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .raja-exp-close-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+</style>
+
+<div id="rajaScanPayModal" class="raja-sp-backdrop" role="dialog" aria-modal="true">
+  <div class="raja-sp-card">
+    <div id="rajaActivePayView">
+      <div class="raja-sp-top">
+        <h3 class="raja-sp-title">Scan &amp; Pay</h3>
+        <button type="button" class="raja-sp-close" id="rajaSpCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="raja-sp-amount" id="rajaSpAmountText">₹1.00</div>
+      <div class="raja-sp-sub">Scan this QR with any UPI app and pay • RAJA KEY STORE</div>
+
+      <div class="raja-sp-qr-row">
+        <div class="raja-sp-qr-box" id="rajaSpQrContainer"></div>
+        <div class="raja-sp-steps">
+          <div class="raja-sp-step">
+            <span class="raja-sp-num">1</span>
+            <div><strong>Open UPI app</strong><br><span style="color:#cbd5e1;">PhonePe, GPay, Paytm, FamApp</span></div>
+          </div>
+          <div class="raja-sp-step">
+            <span class="raja-sp-num">2</span>
+            <div><strong>Scan &amp; pay</strong><br><span style="color:#cbd5e1;">Exact <span id="rajaSpExactAmt">₹1.00</span></span></div>
+          </div>
+          <div class="raja-sp-step">
+            <span class="raja-sp-num">3</span>
+            <div><strong>Auto credit</strong><br><span style="color:#cbd5e1;">Balance added to RAJA KEY STORE</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="raja-sp-meta">
+        <div>Pay to <strong>raja2580@fam</strong></div>
+        <div>Order <span id="rajaSpOrderText" style="color:#cbd5e1;">20261210102400881</span></div>
+      </div>
+
+      <div class="raja-sp-timer-box">
+        <div class="raja-sp-timer-label">QR EXPIRES IN</div>
+        <div class="raja-sp-timer-val" id="rajaSpTimerText">5:00</div>
+      </div>
+
+      <div class="raja-sp-waiting">● Waiting for payment...</div>
+      <div class="raja-sp-note">Do not close this page until the payment is confirmed. Balance is added automatically.</div>
+
+      <div class="raja-sp-actions">
+        <a id="rajaSpUpiIntentLink" class="raja-sp-upi-btn" href="#">Open UPI App (raja2580@fam)</a>
+        <button type="button" class="raja-sp-cancel-btn" id="rajaSpCancelBtn">Cancel this deposit</button>
+      </div>
+    </div>
+
+    <div id="rajaExpiredPayView" class="raja-exp-view">
+      <div class="raja-exp-icon">◷</div>
+      <h3 class="raja-exp-title">Payment expired</h3>
+      <p class="raja-exp-desc">
+        The time window for this QR has ended. Do not pay on it. Generate a new QR to continue.
+      </p>
+      <div class="raja-exp-order" id="rajaExpOrderText">Order 20261210102400881</div>
+      <button type="button" class="raja-exp-regen-btn" id="rajaRegenQrBtn">Generate new QR</button>
+      <button type="button" class="raja-exp-close-btn" id="rajaExpCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script id="rajaScanPayScript">
+(function() {
+  const UPI_ID = "raja2580@fam";
+  const PAYEE_NAME = "RAJA KEY STORE";
+  const QR_DURATION_SECONDS = 300; // 5 মিনিট (প্রয়োজনে সেকেন্ড বদলানো যাবে)
+  let timerInterval = null;
+  let remainingSeconds = QR_DURATION_SECONDS;
+  let currentRawAmount = "1";
+  let currentOrderId = "";
+
+  function hideLegacyQrModals() {
+    const allNodes = Array.from(document.querySelectorAll("div, section, dialog, aside"));
+    for (const el of allNodes) {
+      if (el.id === "rajaScanPayModal" || el.closest("#rajaScanPayModal")) continue;
+      const txt = (el.innerText || "");
+      if (txt.includes("Close QR Modal") || txt.includes("Instant UPI QR Payment")) {
+        const modalBox = el.closest("[class*='modal' i], [class*='popup' i], [class*='backdrop' i], [class*='overlay' i]") || el;
+        if (modalBox && modalBox.id !== "rajaScanPayModal" && modalBox.tagName !== "BODY") {
+          modalBox.classList.add("raja-legacy-qr-hidden");
+          modalBox.style.display = "none";
+        }
+      }
+    }
+  }
+
+  function formatAmt(val) {
+    const num = parseFloat(String(val || "1").replace(/[^0-9.]/g, ""));
+    const finalNum = (!isNaN(num) && num > 0) ? num : 1;
+    return "₹" + finalNum.toFixed(2);
+  }
+
+  function getNumericAmt(val) {
+    const num = parseFloat(String(val || "1").replace(/[^0-9.]/g, ""));
+    return (!isNaN(num) && num > 0) ? num.toFixed(2) : "1.00";
+  }
+
+  function makeOrderId() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const rand = String(Math.floor(100 + Math.random() * 900));
+    return (
+      String(now.getFullYear()) +
+      pad(now.getMonth() + 1) +
+      pad(now.getDate()) +
+      pad(now.getHours()) +
+      pad(now.getMinutes()) +
+      pad(now.getSeconds()) +
+      rand
+    );
+  }
+
+  function drawFallbackMatrixQr(box, text) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 112;
+    canvas.height = 112;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 112, 112);
+
+    const cells = 21;
+    const cellSize = 4;
+    const offset = 14;
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+      hash = ((hash << 5) - hash) + text.charCodeAt(i);
+      hash |= 0;
+    }
+
+    ctx.fillStyle = "#0f172a";
+    for (let r = 0; r < cells; r++) {
+      for (let c = 0; c < cells; c++) {
+        const isFinder =
+          (r < 7 && c < 7) ||
+          (r < 7 && c >= cells - 7) ||
+          (r >= cells - 7 && c < 7);
+        let dark = false;
+        if (isFinder) {
+          const lr = r >= cells - 7 ? r - (cells - 7) : r;
+          const lc = c >= cells - 7 ? c - (cells - 7) : c;
+          dark = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
+        } else {
+          dark = (((r * 31 + c * 17 + Math.abs(hash)) % 3) === 0);
+        }
+        if (dark) {
+          ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+    box.innerHTML = "";
+    box.appendChild(canvas);
+  }
+
+  function renderQrCode(upiUri) {
+    const box = document.getElementById("rajaSpQrContainer");
+    if (!box) return;
+    box.innerHTML = "";
+
+    const qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=" + encodeURIComponent(upiUri);
+    const img = document.createElement("img");
+    img.src = qrApiUrl;
+    img.alt = "UPI QR for " + UPI_ID;
+    img.onerror = function() {
+      drawFallbackMatrixQr(box, upiUri);
+    };
+    box.appendChild(img);
+  }
+
+  function showExpiredView() {
+    clearInterval(timerInterval);
+    const activeView = document.getElementById("rajaActivePayView");
+    const expiredView = document.getElementById("rajaExpiredPayView");
+    const expOrder = document.getElementById("rajaExpOrderText");
+    if (expOrder) expOrder.textContent = "Order " + currentOrderId;
+    if (activeView) activeView.style.display = "none";
+    if (expiredView) expiredView.classList.add("active");
+  }
+
+  function showActiveView() {
+    const activeView = document.getElementById("rajaActivePayView");
+    const expiredView = document.getElementById("rajaExpiredPayView");
+    if (expiredView) expiredView.classList.remove("active");
+    if (activeView) activeView.style.display = "block";
+  }
+
+  function startCountdown() {
+    clearInterval(timerInterval);
+    remainingSeconds = QR_DURATION_SECONDS;
+    const el = document.getElementById("rajaSpTimerText");
+    function tick() {
+      if (remainingSeconds <= 0) {
+        if (el) el.textContent = "EXPIRED";
+        showExpiredView();
+        return;
+      }
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      if (el) {
+        el.textContent = mins + ":" + String(secs).padStart(2, "0");
+      }
+      remainingSeconds -= 1;
+    }
+    tick();
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  function detectAmountFromPage() {
+    const inputs = Array.from(document.querySelectorAll("input[type='number'], input[name*='amount' i], input[id*='amount' i], input[placeholder*='amount' i], input[placeholder*='₹']"));
+    for (const inp of inputs) {
+      const v = (inp.value || "").trim();
+      if (v && !isNaN(parseFloat(v)) && parseFloat(v) > 0) {
+        return v;
+      }
+    }
+    return "1";
+  }
+
+  window.triggerRajaQrExpired = showExpiredView;
+
+  window.openRajaScanPay = function(rawAmount) {
+    hideLegacyQrModals();
+    showActiveView();
+
+    currentRawAmount = rawAmount || detectAmountFromPage();
+    const amtFormatted = formatAmt(currentRawAmount);
+    const amtNum = getNumericAmt(currentRawAmount);
+    currentOrderId = makeOrderId();
+    const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${encodeURIComponent(amtNum)}&cu=INR&tn=${encodeURIComponent(currentOrderId)}`;
+
+    const amtEl = document.getElementById("rajaSpAmountText");
+    const exactEl = document.getElementById("rajaSpExactAmt");
+    const ordEl = document.getElementById("rajaSpOrderText");
+    const linkEl = document.getElementById("rajaSpUpiIntentLink");
+    const modalEl = document.getElementById("rajaScanPayModal");
+
+    if (amtEl) amtEl.textContent = amtFormatted;
+    if (exactEl) exactEl.textContent = amtFormatted;
+    if (ordEl) ordEl.textContent = currentOrderId;
+    if (linkEl) linkEl.href = upiUri;
+
+    renderQrCode(upiUri);
+    startCountdown();
+
+    if (modalEl) {
+      modalEl.classList.add("active");
+    }
+    setTimeout(hideLegacyQrModals, 80);
+    setTimeout(hideLegacyQrModals, 250);
+  };
+
+  window.closeRajaScanPay = function() {
+    clearInterval(timerInterval);
+    const modalEl = document.getElementById("rajaScanPayModal");
+    if (modalEl) {
+      modalEl.classList.remove("active");
+    }
+  };
+
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button, a");
+    if (!btn) return;
+    if (btn.closest("#rajaScanPayModal")) return;
+    const txt = (btn.innerText || "").toLowerCase();
+    if (
+      txt.includes("proceed to pay") ||
+      txt.includes("pay now") ||
+      txt.includes("generate qr") ||
+      txt.includes("add money") ||
+      txt.includes("deposit now")
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.openRajaScanPay(detectAmountFromPage());
+    }
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", function() {
+    hideLegacyQrModals();
+    const closeBtn = document.getElementById("rajaSpCloseBtn");
+    const cancelBtn = document.getElementById("rajaSpCancelBtn");
+    const regenBtn = document.getElementById("rajaRegenQrBtn");
+    const expCloseBtn = document.getElementById("rajaExpCloseBtn");
+    const backdrop = document.getElementById("rajaScanPayModal");
+
+    if (closeBtn) closeBtn.addEventListener("click", window.closeRajaScanPay);
+    if (cancelBtn) cancelBtn.addEventListener("click", window.closeRajaScanPay);
+    if (expCloseBtn) expCloseBtn.addEventListener("click", window.closeRajaScanPay);
+    if (regenBtn) {
+      regenBtn.addEventListener("click", function() {
+        window.openRajaScanPay(currentRawAmount);
+      });
+    }
+    if (backdrop) {
+      backdrop.addEventListener("click", function(ev) {
+        if (ev.target === backdrop) window.closeRajaScanPay();
+      });
+    }
+  });
+})();
+</script>
+'''
+
+if "</body>" in src:
+    src = src.replace("</body>", updated_scan_pay_block + "\n</body>", 1)
+else:
+    src = src + "\n" + updated_scan_pay_block
+
+with open("templates/index.html", "w", encoding="utf-8") as f:
+    f.write(src)
+
+print("Payment expired screen configured.")

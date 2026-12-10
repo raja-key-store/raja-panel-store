@@ -1,0 +1,8 @@
+.env
+*.env
+*.bak
+*.bak_*
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db-journal
